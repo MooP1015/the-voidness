@@ -1,0 +1,3130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE VOIDNESS</title>
+<style>
+:root{--cy:#9ff3ff;--cyd:rgba(159,243,255,.5);--amb:#ffae3a;--red:#ff3b30;--grn:#5dff8a}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:var(--cy);font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;background:#000;cursor:none}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at center,rgba(0,18,24,.82),rgba(0,0,0,.97) 70%);z-index:20;text-align:center;user-select:none;cursor:pointer}
+.hidden{display:none!important}
+h1{font-size:clamp(34px,7vw,86px);letter-spacing:.38em;margin:0 0 .15em .38em;font-weight:300;color:#d8fbff;text-shadow:0 0 22px rgba(120,230,255,.55),0 0 2px #fff}
+h2{font-size:clamp(22px,4vw,46px);letter-spacing:.3em;margin:0 0 .4em .3em;font-weight:300}
+.sub{letter-spacing:.42em;font-size:12px;opacity:.6;margin-bottom:28px}
+.phones{font-size:13px;letter-spacing:.12em;color:#e8fff9;margin-bottom:22px;opacity:.85}
+.controls{display:grid;grid-template-columns:auto auto;gap:4px 22px;font-size:12px;text-align:left;opacity:.75;margin:0 auto 22px;letter-spacing:.06em}
+.controls b{color:#d8fbff;font-weight:400;text-align:right}
+.row{display:flex;gap:10px;justify-content:center;align-items:center;margin:6px 0 14px;font-size:12px;letter-spacing:.15em}
+button,.btn{font:inherit;background:transparent;color:var(--cy);border:1px solid var(--cyd);padding:7px 14px;letter-spacing:.2em;cursor:pointer;font-size:12px}
+button:hover{background:rgba(159,243,255,.08)}
+button.sel{background:rgba(159,243,255,.16);color:#fff;border-color:#d8fbff}
+input{font:inherit;background:transparent;color:#d8fbff;border:1px solid var(--cyd);padding:6px 8px;width:110px;letter-spacing:.15em;font-size:12px}
+.begin{margin-top:16px;font-size:18px;letter-spacing:.5em;color:#fff;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+.stat{font-size:14px;letter-spacing:.25em;margin-bottom:24px;opacity:.8}
+#gameover h2{color:#ff5a4e;text-shadow:0 0 18px rgba(255,40,30,.6)}
+#victory h2{color:#d8fbff}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#dot{position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;background:rgba(210,250,255,.75);border-radius:50%}
+#objlog{position:absolute;left:22px;top:18px;font-size:12px;line-height:1.7;letter-spacing:.08em;max-width:46vw;text-shadow:0 0 6px rgba(0,0,0,.9)}
+#objlog div{transition:opacity .8s}
+#objlog .cur{color:#e4fdff}
+#objlog .done{opacity:.3;text-decoration:line-through}
+#seed{position:absolute;right:16px;top:14px;font-size:11px;opacity:.4;letter-spacing:.12em;text-align:right}
+#battery{position:absolute;left:22px;bottom:22px;font-size:11px;letter-spacing:.2em}
+.pips{margin-top:6px}
+.pips span{display:inline-block;width:9px;height:15px;border:1px solid var(--cyd);margin-right:4px}
+.pips span.on{background:var(--amb);border-color:var(--amb);box-shadow:0 0 6px var(--amb)}
+#charge{width:150px;height:5px;border:1px solid var(--cyd);margin-top:7px}
+#charge i{display:block;height:100%;width:100%;background:var(--cy)}
+#charge.low i{background:var(--red)}
+#signal{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:200px;font-size:9px;opacity:.42;text-align:center;letter-spacing:.45em}
+#signal .bar{height:3px;background:rgba(159,243,255,.13);margin-top:4px}
+#signal .bar i{display:block;height:100%;width:0;background:var(--cy)}
+#stam{height:1px;margin-top:4px;background:rgba(159,243,255,.5);width:100%;transition:opacity .4s}
+#prompt{position:absolute;left:50%;top:57%;transform:translateX(-50%);font-size:13px;letter-spacing:.14em;color:#e4fdff;text-shadow:0 0 8px rgba(120,230,255,.6);white-space:nowrap}
+#subs{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:min(760px,80vw);font-size:15px;line-height:1.55;color:#eafff4;text-align:center;text-shadow:0 0 6px #000,0 0 12px #000}
+#subs .who{color:var(--grn);font-size:11px;letter-spacing:.3em;display:block;margin-bottom:4px}
+#toast{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:15px;letter-spacing:.42em;color:#fff;text-shadow:0 0 14px rgba(140,230,255,.8);opacity:0;transition:opacity .6s;white-space:nowrap}
+#toast.warn{color:#ffb4a8;text-shadow:0 0 14px rgba(255,60,40,.8)}
+#roomname{position:absolute;left:50%;top:14%;transform:translateX(-50%);letter-spacing:.55em;font-size:11px;opacity:0;transition:opacity 1.4s;white-space:nowrap}
+#recal{position:absolute;left:50%;top:64%;transform:translateX(-50%);font-size:11px;letter-spacing:.4em;color:var(--amb)}
+#debug{position:absolute;right:16px;top:52px;font-size:11px;background:rgba(0,0,0,.65);padding:8px 10px;white-space:pre;color:#bff;border:1px solid rgba(159,243,255,.2)}
+#hint{position:absolute;right:16px;bottom:18px;font-size:10px;opacity:.3;letter-spacing:.15em}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="dot"></div>
+  <div id="objlog"></div>
+  <div id="seed"></div>
+  <div id="battery">CELL<div id="charge"><i></i></div><div class="pips" id="pips"></div></div>
+  <div id="signal">SIGNAL<div class="bar"><i id="sigbar"></i></div><div id="stam"></div></div>
+  <div id="prompt"></div>
+  <div id="recal"></div>
+  <div id="subs"></div>
+  <div id="toast"></div>
+  <div id="roomname"></div>
+  <div id="debug" class="hidden"></div>
+  <div id="hint">ESC PAUSE</div>
+</div>
+
+<div id="menu" class="overlay">
+  <h1>THE VOIDNESS</h1>
+  <div class="sub">HALCYON STATION &middot; 2,870 M BELOW SURFACE</div>
+  <div class="phones">&#9707; HEADPHONES STRONGLY RECOMMENDED &mdash; YOU ARE BLIND. SOUND IS EVERYTHING.</div>
+  <div class="controls">
+    <b>WASD</b><span>move</span>
+    <b>MOUSE</b><span>look</span>
+    <b>LEFT CLICK</b><span>focused lidar scan</span>
+    <b>RIGHT HOLD</b><span>wide sweep (loud, drains cell)</span>
+    <b>SHIFT</b><span>sprint</span>
+    <b>CTRL / C</b><span>toggle crouch (quiet)</span>
+    <b>E</b><span>interact / pick up</span>
+    <b>R</b><span>recalibrate (load spare cell)</span>
+    <b>ESC</b><span>pause</span>
+  </div>
+  <div class="row" id="diffrow">DIFFICULTY
+    <button data-d="easy">EASY</button><button data-d="normal" class="sel">NORMAL</button><button data-d="nightmare">NIGHTMARE</button>
+  </div>
+  <div class="row">SEED <input id="seedin" maxlength="9"> <button id="rndseed">RANDOM</button></div>
+  <div class="begin" id="beginlbl">CLICK TO BEGIN</div>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <h2>PAUSED</h2>
+  <div class="stat">CLICK TO RESUME</div>
+  <div class="row"><button id="p-restart">RESTART</button><button id="p-menu">MAIN MENU</button></div>
+</div>
+
+<div id="gameover" class="overlay hidden">
+  <h2>SIGNAL LOST</h2>
+  <div class="stat" id="go-stat"></div>
+  <div class="row"><button id="go-restart">RESTART</button><button id="go-new">NEW SEED</button><button id="go-menu">MAIN MENU</button></div>
+</div>
+
+<div id="victory" class="overlay hidden">
+  <h2>ASCENT</h2>
+  <div class="stat" id="win-stat"></div>
+  <div class="row"><button id="win-restart">RESTART</button><button id="win-new">NEW SEED</button><button id="win-menu">MAIN MENU</button></div>
+</div>
+
+<div id="loadfail" class="overlay hidden" style="cursor:default"><h2>THREE.JS FAILED TO LOAD</h2><div class="stat">Serve this folder over http (python3 -m http.server 8000) or check your connection.</div></div>
+
+<script>
+// Bootstrap: prefer ./lib/three.module.js (offline), fall back to the pinned CDN build.
+(function(){
+  var LOCAL = './lib/three.module.js';
+  var CDN = 'https://unpkg.com/three@0.160.0/build/three.module.js';
+  function boot(url){
+    window.__THREE_URL = url;
+    var im = document.createElement('script');
+    im.type = 'importmap';
+    im.textContent = JSON.stringify({ imports: { three: url } });
+    document.head.appendChild(im);
+    var m = document.createElement('script');
+    m.type = 'module';
+    m.textContent = document.getElementById('main-src').textContent;
+    document.body.appendChild(m);
+    setTimeout(function(){ if(!window.__VOID_LOADED){ document.getElementById('loadfail').classList.remove('hidden'); } }, 12000);
+  }
+  if (location.protocol === 'file:') { boot(CDN); return; }
+  fetch(LOCAL, { method: 'HEAD', cache: 'no-store' })
+    .then(function(r){ boot(r.ok ? LOCAL : CDN); })
+    .catch(function(){ boot(CDN); });
+})();
+</script>
+
+<script type="text/x-voidness" id="main-src">
+import * as THREE from 'three';
+window.__VOID_LOADED = true;
+
+// =====================================================================
+// SECTION: Config  — every tunable number lives here
+// =====================================================================
+const Config = {
+  world: {
+    gridW: 92, gridH: 92,            // nav/collision grid, 1 cell = 1 m
+    roomsMin: 13, roomsMax: 16,      // including the central hub
+    roomMin: 6, roomMax: 12, bigRoomChance: 0.25, bigRoomMax: 16,
+    roomMargin: 3,
+    hubSize: 13, hubCeil: 7.0,
+    roomCeilMin: 3.2, roomCeilMax: 4.6,
+    corridorCeil: 2.9, crawlCeil: 1.15,
+    extraLoops: 6, crawlChance: 0.4,
+    collapsedPatchChance: 0.35,
+  },
+  player: {
+    height: 1.68, crouchHeight: 0.98, radius: 0.28,
+    walkSpeed: 2.5, sprintSpeed: 4.4, crouchSpeed: 1.15, accel: 10,
+    staminaDrain: 0.22, staminaRegen: 0.14, staminaDelay: 0.9,
+    mouseSens: 0.0021,
+    fov: 72, sprintFov: 80,
+    bobWalk: 0.035, bobSprint: 0.065, bobCrouch: 0.018,
+    strideWalk: 0.78, strideSprint: 1.05, strideCrouch: 0.6,
+    interactRange: 2.3,
+  },
+  lidar: {
+    maxPoints: 400000,
+    maxRange: 42,
+    focusRows: 36, focusCols: 42, focusCone: 12, focusDuration: 0.25, focusCooldown: 0.6,
+    sweepArc: 90, sweepVertUp: 34, sweepVertDown: 42, sweepRaysPerSec: 11000, sweepPeriod: 0.75, sweepChannels: 52, sweepJitter: 0.35,
+    dropout: 0.04, clusterDropout: 0.07, sweepDropout: 0.12,
+    densify: 2,
+    lifeWorld: 9.0, lifeEntity: 5.5, lifeGhostRed: 0.7, lifeGhostCyan: 1.8,
+    pointWorldSize: 0.014, pointMinPx: 1.3, pointMaxPx: 5.5,
+    jitter: 0.008,
+    pulseSpeed: 24, pulseLife: 1.8,
+    farDim: 52,
+  },
+  battery: { focusCost: 5, sweepDrainPerSec: 17, recalTime: 3.0, emergencyCharge: 20, lowThreshold: 25 },
+  noise: { focus: 15, sweep: 26, sprintStep: 13, walkStep: 5.5, crouchStep: 1.6, pickup: 11, recal: 7, log: 4.5, insert: 400, lift: 400 },
+  entity: {
+    patrolSpeed: 1.3, investigateSpeed: 2.0, huntSpeed: 4.1, stalkSpeed: 1.05, retreatSpeed: 1.8, lungeSpeed: 6.5,
+    crawlSpeedMult: 0.45, setPieceMult: 1.35,
+    huntDuration: 6.5, searchDuration: 9, stalkDuration: 20,
+    senseRadius: 3.2, killRadius: 0.95,
+    suspicionNoise: 2.8, suspicionStill: 0.1, suspicionStanding: 0.28, suspicionHuntMult: 1.6,
+    graceTime: 40,                    // no kills in the first N seconds of a run
+    height: 2.95,
+  },
+  director: { gapMin: 26, gapMax: 60, minEntityDist: 14, firstScareAt: 35 },
+  audio: { master: 0.85, reverbSeconds: 3.4, droneGain: 0.16, heartbeatRange: 26, subRange: 14 },
+  post: { bloom: 1.15, vignette: 1.25, grain: 0.05, pixelRatioMax: 1.5 },
+  lift: { arriveTime: 20 },
+  difficulty: {
+    easy:      { label: 'EASY',      startSpares: 3, levelCells: 9, entitySpeed: 0.8,  hearing: 0.8,  heartbeat: true },
+    normal:    { label: 'NORMAL',    startSpares: 2, levelCells: 6, entitySpeed: 1.0,  hearing: 1.0,  heartbeat: true },
+    nightmare: { label: 'NIGHTMARE', startSpares: 1, levelCells: 3, entitySpeed: 1.22, hearing: 1.25, heartbeat: false },
+  },
+};
+
+const SURF = { WALL: 0, FLOOR: 1, CEIL: 2, PROP: 3, OBJECTIVE: 4, INTERACT: 5, ENTITY: 6, GHOST_RED: 7, GHOST_CYAN: 8 };
+const KIND = { SOLID: 0, ROOM: 1, CORRIDOR: 2, CRAWL: 3, RUBBLE: 4 };
+const TAU = Math.PI * 2;
+const DEG = Math.PI / 180;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// =====================================================================
+// SECTION: Input
+// =====================================================================
+const Input = {
+  keys: Object.create(null), dx: 0, dy: 0, lmbQueued: false, rmb: false, locked: false, canvas: null,
+  init(canvas) {
+    this.canvas = canvas;
+    addEventListener('keydown', (e) => {
+      const c = e.code;
+      if (c === 'F3' || c === 'F4' || c === 'Tab' || c === 'Space' || (Game.state === 'playing' && (e.ctrlKey || c.startsWith('Control')))) e.preventDefault();
+      this.keys[c] = true;
+      if (!e.repeat) Game.onKey(c);
+    });
+    addEventListener('keyup', (e) => { this.keys[e.code] = false; });
+    addEventListener('blur', () => { for (const k in this.keys) this.keys[k] = false; this.rmb = false; });
+    document.addEventListener('mousemove', (e) => {
+      if (!this.locked) return;
+      const mx = e.movementX || 0, my = e.movementY || 0;
+      if (Math.abs(mx) > 450 || Math.abs(my) > 450) return; // browser spike filter
+      this.dx += mx; this.dy += my;
+    });
+    document.addEventListener('mousedown', (e) => {
+      if (!this.locked) return;
+      if (e.button === 0) this.lmbQueued = true;
+      if (e.button === 2) this.rmb = true;
+    });
+    document.addEventListener('mouseup', (e) => { if (e.button === 2) this.rmb = false; });
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('pointerlockchange', () => {
+      this.locked = document.pointerLockElement === canvas;
+      if (!this.locked) this.rmb = false;
+      Game.onLockChange(this.locked);
+    });
+  },
+  lock() {
+    try {
+      const p = this.canvas.requestPointerLock();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* ignored: user can click again */ }
+  },
+  unlock() { if (document.pointerLockElement) document.exitPointerLock(); },
+  down(code) { return !!this.keys[code]; },
+};
+
+// =====================================================================
+// SECTION: Audio  — everything synthesized with Web Audio
+// =====================================================================
+const AudioSys = {
+  ctx: null, ready: false,
+  timers: { drip: 1.5, creak: 9, groan: 16 },
+  breathPh: 0, hbT: 0, clickT: 3, glitchT: 0,
+  init() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    let ctx;
+    try { ctx = new AC(); } catch (e) { return; }
+    this.ctx = ctx;
+    this.master = ctx.createGain(); this.master.gain.value = Config.audio.master;
+    const comp = (this.comp = ctx.createDynamicsCompressor());
+    comp.threshold.value = -20; comp.knee.value = 14; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.3;
+    this.master.connect(comp); comp.connect(ctx.destination);
+    this.dry = ctx.createGain(); this.dry.connect(this.master);
+    this.revIn = ctx.createGain();
+    this.conv = ctx.createConvolver(); this.conv.buffer = this.makeIR(Config.audio.reverbSeconds);
+    this.revOut = ctx.createGain(); this.revOut.gain.value = 0.35;
+    this.revIn.connect(this.conv); this.conv.connect(this.revOut); this.revOut.connect(this.master);
+    this.noise = this.makeNoise(2, false);
+    this.brown = this.makeNoise(4, true);
+    this.curve = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; this.curve[i] = Math.tanh(x * 6); }
+    this.buildDrone(); this.buildSweep(); this.buildEntity(); this.buildMisc();
+    this.ready = true;
+  },
+  resume() { if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); },
+  suspend() { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {}); },
+  now() { return this.ctx.currentTime; },
+  makeNoise(sec, brown) {
+    const c = this.ctx, len = Math.floor(c.sampleRate * sec), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
+    }
+    return b;
+  },
+  makeIR(sec) {
+    const c = this.ctx, rate = c.sampleRate, len = Math.floor(rate * sec), b = c.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch); let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / len, n = Math.random() * 2 - 1;
+        lp += (n - lp) * (0.62 - 0.5 * t);
+        const early = (i < rate * 0.08 && Math.random() < 0.004) ? (Math.random() * 2 - 1) * 2 : 0;
+        d[i] = (lp + early) * Math.pow(1 - t, 2.4) * (i < 64 ? i / 64 : 1);
+      }
+    }
+    return b;
+  },
+  out(node, wet) {
+    node.connect(this.dry);
+    if (wet > 0) { const s = this.ctx.createGain(); s.gain.value = wet; node.connect(s); s.connect(this.revIn); }
+  },
+  panner(x, y, z, ref, roll) {
+    const p = this.ctx.createPanner();
+    p.panningModel = 'HRTF'; p.distanceModel = 'inverse';
+    p.refDistance = ref || 1.5; p.maxDistance = 90; p.rolloffFactor = roll || 1.1;
+    this.setPos(p, x, y, z);
+    return p;
+  },
+  setPos(p, x, y, z) {
+    if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; }
+    else p.setPosition(x, y, z);
+  },
+  src(buf, loop) { const s = this.ctx.createBufferSource(); s.buffer = buf || this.noise; s.loop = loop !== false; return s; },
+  env(param, t, a, peak, d) {
+    param.setValueAtTime(0.0001, t);
+    param.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t + a);
+    param.exponentialRampToValueAtTime(0.0001, t + a + d);
+  },
+  osc(type, f) { const o = this.ctx.createOscillator(); o.type = type; o.frequency.value = f; return o; },
+  filt(type, f, q) { const b = this.ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q || 1; return b; },
+  gain(v) { const g = this.ctx.createGain(); g.gain.value = v; return g; },
+  // one-shot noise burst through a filter into a destination
+  burst(dest, t, ftype, f, q, a, peak, d, buf) {
+    const s = this.src(buf || this.noise, true), bf = this.filt(ftype, f, q), g = this.gain(0);
+    this.env(g.gain, t, a, peak, d);
+    s.connect(bf); bf.connect(g); g.connect(dest);
+    s.start(t, Math.random() * 1.5); s.stop(t + a + d + 0.05);
+    return g;
+  },
+  tone(dest, t, type, f0, f1, a, peak, d) {
+    const o = this.osc(type, f0), g = this.gain(0);
+    o.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + a + d);
+    this.env(g.gain, t, a, peak, d);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + a + d + 0.05);
+    return o;
+  },
+  wetSend(wet) {
+    const g = this.gain(1); g.connect(this.dry);
+    const s = this.gain(wet); g.connect(s); s.connect(this.revIn);
+    return g;
+  },
+
+  // ---------- persistent layers ----------
+  buildDrone() {
+    const c = this.ctx;
+    const lp = this.filt('lowpass', 170, 3);
+    const g = this.gain(Config.audio.droneGain);
+    const fr = [41.2, 41.55, 61.8, 82.1, 123.7], ty = ['sawtooth', 'sawtooth', 'sine', 'triangle', 'sine'], ga = [0.5, 0.5, 0.6, 0.22, 0.1];
+    for (let i = 0; i < fr.length; i++) {
+      const o = this.osc(ty[i], fr[i]); o.detune.value = (Math.random() - 0.5) * 16;
+      const og = this.gain(ga[i]); o.connect(og); og.connect(lp); o.start();
+    }
+    const lfo = this.osc('sine', 0.043), lg = this.gain(70); lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+    const lfo3 = this.osc('sine', 0.061), l3 = this.gain(Config.audio.droneGain * 0.35); lfo3.connect(l3); l3.connect(g.gain); lfo3.start();
+    lp.connect(g); this.out(g, 0.55);
+    const n = this.src(this.brown, true), bp = this.filt('bandpass', 260, 0.8);
+    const lfo2 = this.osc('sine', 0.027), lg2 = this.gain(140); lfo2.connect(lg2); lg2.connect(bp.frequency); lfo2.start();
+    const ng = this.gain(0.1); n.connect(bp); bp.connect(ng); this.out(ng, 0.6); n.start();
+    const hs = this.osc('sine', 1874), hg = this.gain(0), l4 = this.osc('sine', 0.031), l4g = this.gain(0.003);
+    l4.connect(l4g); l4g.connect(hg.gain); hs.connect(hg); this.out(hg, 0.9); hs.start(); l4.start();
+    this.droneOut = g;
+  },
+  buildSweep() {
+    const n = this.src(this.noise, true);
+    this.sweepBP = this.filt('bandpass', 900, 3);
+    this.sweepG = this.gain(0);
+    n.connect(this.sweepBP); this.sweepBP.connect(this.sweepG); this.out(this.sweepG, 0.35); n.start();
+    this.sweepOsc = this.osc('square', 1300);
+    const lp = this.filt('lowpass', 2400, 1);
+    this.sweepWG = this.gain(0);
+    this.sweepOsc.connect(lp); lp.connect(this.sweepWG); this.out(this.sweepWG, 0.25); this.sweepOsc.start();
+  },
+  buildEntity() {
+    this.entPan = this.panner(0, 0, 0, 2.0, 1.25);
+    this.out(this.entPan, 0.5);
+    const n = this.src(this.brown, true), bp = this.filt('bandpass', 520, 1.4);
+    this.breathG = this.gain(0); n.connect(bp); bp.connect(this.breathG); this.breathG.connect(this.entPan); n.start();
+    const n2 = this.src(this.noise, true), bp2 = this.filt('bandpass', 1900, 5);
+    this.wetG = this.gain(0); n2.connect(bp2); bp2.connect(this.wetG); this.wetG.connect(this.entPan); n2.start();
+    this.subG = this.gain(0); this.subG.connect(this.master);
+    const s1 = this.osc('sine', 32), s2 = this.osc('sine', 47.5), s2g = this.gain(0.4);
+    s1.connect(this.subG); s2.connect(s2g); s2g.connect(this.subG); s1.start(); s2.start();
+  },
+  buildMisc() {
+    const n = this.src(this.noise, true), bp = this.filt('bandpass', 2200, 0.5);
+    this.logG = this.gain(0); n.connect(bp); bp.connect(this.logG); this.logG.connect(this.dry); n.start();
+    const n2 = this.src(this.noise, true), hp = this.filt('highpass', 700, 0.7);
+    this.staticG = this.gain(0); n2.connect(hp); hp.connect(this.staticG); this.staticG.connect(this.master); n2.start();
+    this.glitchOsc = this.osc('square', 300);
+    this.glitchG = this.gain(0); this.glitchOsc.connect(this.glitchG); this.glitchG.connect(this.dry); this.glitchOsc.start();
+    this.liftG = this.gain(0); this.liftPan = null;
+    this.genHum = null;
+  },
+
+  // ---------- per-frame ----------
+  update(dt, px, py, pz, fx, fy, fz, roomWet) {
+    if (!this.ready) return;
+    const L = this.ctx.listener;
+    if (L.positionX) {
+      L.positionX.value = px; L.positionY.value = py; L.positionZ.value = pz;
+      L.forwardX.value = fx; L.forwardY.value = fy; L.forwardZ.value = fz;
+      L.upX.value = 0; L.upY.value = 1; L.upZ.value = 0;
+    } else { L.setPosition(px, py, pz); L.setOrientation(fx, fy, fz, 0, 1, 0); }
+    const t = this.ctx.currentTime;
+    this.revOut.gain.setTargetAtTime(roomWet, t, 0.6);
+    const T = this.timers;
+    if ((T.drip -= dt) <= 0) {
+      T.drip = 0.5 + Math.random() * 2.2;
+      const a = Math.random() * TAU, d = 3 + Math.random() * 12;
+      this.drip(px + Math.cos(a) * d, 0.3 + Math.random() * 2.6, pz + Math.sin(a) * d);
+    }
+    if ((T.creak -= dt) <= 0) {
+      T.creak = 7 + Math.random() * 10;
+      const a = Math.random() * TAU, d = 10 + Math.random() * 18;
+      this.creak(px + Math.cos(a) * d, 2 + Math.random() * 2, pz + Math.sin(a) * d);
+    }
+    if ((T.groan -= dt) <= 0) {
+      T.groan = 16 + Math.random() * 22;
+      const a = Math.random() * TAU, d = 12 + Math.random() * 18;
+      this.groan(px + Math.cos(a) * d, 2.5, pz + Math.sin(a) * d);
+    }
+    if (this.glitchT > 0) {
+      this.glitchT -= dt;
+      this.glitchOsc.frequency.setValueAtTime(80 + Math.random() * 2400, t);
+      if (this.glitchT <= 0) this.glitchG.gain.setTargetAtTime(0, t, 0.02);
+    }
+  },
+  entityAudio(dt, x, y, z, d, heartbeatOn) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    this.setPos(this.entPan, x, y, z);
+    const near = clamp(1 - d / 12, 0, 1);
+    this.breathPh += dt * (0.5 + near * 0.45);
+    const s = Math.sin(this.breathPh * TAU), env = s > 0 ? s * s : 0.15 * s * s;
+    this.breathG.gain.setTargetAtTime(env * near * 0.55, t, 0.05);
+    this.wetG.gain.setTargetAtTime(env * near * near * 0.12, t, 0.05);
+    const pulse = 0.55 + 0.45 * Math.sin(t * TAU * 1.1);
+    const sub = clamp(1 - d / Config.audio.subRange, 0, 1);
+    this.subG.gain.setTargetAtTime(sub * sub * 0.6 * pulse, t, 0.08);
+    const R = Config.audio.heartbeatRange;
+    if (heartbeatOn && d < R) {
+      this.hbT -= dt;
+      if (this.hbT <= 0) {
+        const k = clamp((d - 2) / (R - 2), 0, 1);
+        this.hbT = lerp(0.36, 1.3, k);
+        this.heartbeat(0.25 + 0.75 * (1 - k));
+      }
+    }
+    this.clickT -= dt;
+    if (d < 14 && this.clickT <= 0) {
+      this.clickT = (1.4 + Math.random() * 3.2) * (0.4 + d / 14);
+      this.clickTrain(5 + Math.floor(Math.random() * 14), 0.25 + near * 0.5);
+    }
+  },
+  silenceEntity() {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    this.breathG.gain.setTargetAtTime(0, t, 0.05); this.wetG.gain.setTargetAtTime(0, t, 0.05); this.subG.gain.setTargetAtTime(0, t, 0.1);
+  },
+
+  // ---------- ambience ----------
+  drip(x, y, z) {
+    const t = this.now(), p = this.panner(x, y, z, 1, 1.2); this.out(p, 0.8);
+    const f = 800 + Math.random() * 1700;
+    this.tone(p, t, 'sine', f, f * 1.9, 0.003, 0.1 + Math.random() * 0.12, 0.08);
+    if (Math.random() < 0.3) this.tone(p, t + 0.11, 'sine', f * 1.3, f * 2.2, 0.003, 0.05, 0.06);
+  },
+  creak(x, y, z) {
+    const t = this.now(), p = this.panner(x, y, z, 3, 0.9); this.out(p, 0.85);
+    const n = this.src(this.noise, true), g = this.gain(0);
+    const fs = [380 + Math.random() * 300, 900 + Math.random() * 500, 2100 + Math.random() * 600];
+    for (const f of fs) { const b = this.filt('bandpass', f, 28); n.connect(b); b.connect(g); }
+    const dur = 0.6 + Math.random() * 1.2, grains = 8 + Math.floor(Math.random() * 16);
+    g.gain.setValueAtTime(0, t);
+    for (let i = 0; i < grains; i++) {
+      const tt = t + (i / grains) * dur + Math.random() * 0.02;
+      g.gain.setValueAtTime(0.9 + Math.random() * 1.6, tt); g.gain.setTargetAtTime(0, tt + 0.004, 0.012);
+    }
+    g.connect(p); n.start(t); n.stop(t + dur + 0.3);
+  },
+  groan(x, y, z) {
+    const t = this.now(), p = this.panner(x, y, z, 4, 0.8); this.out(p, 0.9);
+    const f = 38 + Math.random() * 34, dur = 2.2 + Math.random() * 2.5;
+    const o = this.osc('sawtooth', f), o2 = this.osc('sawtooth', f * 1.012), bp = this.filt('bandpass', f * 3, 7), g = this.gain(0);
+    o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * (0.8 + Math.random() * 0.4), t + dur);
+    bp.frequency.setValueAtTime(f * 2, t); bp.frequency.linearRampToValueAtTime(f * (4 + Math.random() * 3), t + dur * 0.6); bp.frequency.linearRampToValueAtTime(f * 2, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.32, t + dur * 0.35); g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(bp); o2.connect(bp); bp.connect(g); g.connect(p);
+    o.start(t); o2.start(t); o.stop(t + dur + 0.1); o2.stop(t + dur + 0.1);
+  },
+  doorSlam(x, y, z) {
+    const t = this.now(), p = this.panner(x, y, z, 4, 0.7); this.out(p, 0.95);
+    this.burst(p, t, 'lowpass', 500, 0.8, 0.003, 0.9, 0.35);
+    this.tone(p, t, 'sine', 75, 45, 0.003, 0.8, 0.4);
+    this.burst(p, t, 'bandpass', 310, 40, 0.002, 0.8, 1.6);
+    this.burst(p, t, 'bandpass', 742, 40, 0.002, 0.5, 1.2);
+  },
+  whisper(px, py, pz) {
+    const t = this.now(), dur = 2.2 + Math.random() * 1.6;
+    const n = this.src(this.noise, true), f1 = this.filt('bandpass', 700, 9), f2 = this.filt('bandpass', 2000, 12), g = this.gain(0);
+    const p = this.panner(px + 1, py, pz, 0.6, 1);
+    n.connect(f1); n.connect(f2); f1.connect(g); f2.connect(g); g.connect(p); this.out(p, 0.5);
+    let tt = t; g.gain.setValueAtTime(0.0001, t);
+    while (tt < t + dur) {
+      const syl = 0.08 + Math.random() * 0.15;
+      f1.frequency.setValueAtTime(380 + Math.random() * 900, tt); f2.frequency.setValueAtTime(1300 + Math.random() * 1900, tt);
+      g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.5 + Math.random() * 0.6, tt + syl * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, tt + syl);
+      tt += syl + Math.random() * 0.07;
+    }
+    const a0 = Math.random() * TAU, dir = Math.random() < 0.5 ? -1 : 1;
+    if (p.positionX) {
+      for (let k = 0; k <= 24; k++) {
+        const a = a0 + dir * (k / 24) * Math.PI * 1.7, at = t + (dur * k) / 24;
+        p.positionX.linearRampToValueAtTime(px + Math.cos(a) * 0.9, at);
+        p.positionZ.linearRampToValueAtTime(pz + Math.sin(a) * 0.9, at);
+        p.positionY.linearRampToValueAtTime(py + 0.1, at);
+      }
+    }
+    n.start(t); n.stop(t + dur + 0.2);
+  },
+  // ---------- scanner ----------
+  scanChirp() {
+    if (!this.ready) return;
+    const t = this.now(), d = this.wetSend(0.25);
+    const o = this.osc('square', 520), bp = this.filt('bandpass', 900, 2), g = this.gain(0);
+    o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(2600, t + 0.22);
+    bp.frequency.setValueAtTime(900, t); bp.frequency.exponentialRampToValueAtTime(3200, t + 0.22);
+    this.env(g.gain, t, 0.01, 0.1, 0.24);
+    o.connect(bp); bp.connect(g); g.connect(d); o.start(t); o.stop(t + 0.3);
+    this.burst(d, t, 'highpass', 4000, 0.7, 0.001, 0.12, 0.03);
+    for (let i = 0; i < 6; i++) this.burst(d, t + 0.03 + i * 0.035, 'bandpass', 5200, 6, 0.001, 0.05, 0.01);
+  },
+  sweepStart() { if (!this.ready) return; const t = this.now(); this.sweepG.gain.setTargetAtTime(0.32, t, 0.05); this.sweepWG.gain.setTargetAtTime(0.025, t, 0.05); },
+  sweepUpdate(phase) {
+    if (!this.ready) return; const t = this.now();
+    this.sweepBP.frequency.setTargetAtTime(500 + phase * 2600, t, 0.03);
+    this.sweepOsc.frequency.setTargetAtTime(900 + phase * 900, t, 0.03);
+  },
+  sweepStop() { if (!this.ready) return; const t = this.now(); this.sweepG.gain.setTargetAtTime(0, t, 0.06); this.sweepWG.gain.setTargetAtTime(0, t, 0.06); },
+  emptyClick() {
+    if (!this.ready) return; const t = this.now();
+    this.burst(this.dry, t, 'highpass', 2200, 0.7, 0.001, 0.35, 0.02);
+    this.tone(this.dry, t, 'square', 140, 120, 0.001, 0.06, 0.02);
+  },
+  recal(dur) {
+    if (!this.ready) return; const t = this.now(), d = this.wetSend(0.2);
+    const o = this.osc('sine', 200), g = this.gain(0);
+    o.frequency.setValueAtTime(200, t); o.frequency.exponentialRampToValueAtTime(1700, t + dur * 0.88);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.3); g.gain.setValueAtTime(0.07, t + dur * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.9);
+    o.connect(g); g.connect(d); o.start(t); o.stop(t + dur);
+    for (let i = 0; i < 9; i++) this.tone(d, t + 0.15 + i * 0.3, 'square', 1800, 1800, 0.001, 0.04, 0.02);
+    this.burst(d, t + 0.05, 'bandpass', 900, 3, 0.002, 0.4, 0.08); // cell ejected
+    this.tone(d, t + dur * 0.93, 'sine', 1200, 2600, 0.005, 0.12, 0.15);
+    this.burst(d, t + dur * 0.97, 'bandpass', 700, 2, 0.002, 0.6, 0.07); // clack
+  },
+  // ---------- player ----------
+  footstep(surf, vol) {
+    if (!this.ready) return; const t = this.now(), d = this.wetSend(0.3);
+    if (surf === 1) {
+      this.burst(d, t, 'bandpass', 1500 + Math.random() * 300, 2.5, 0.002, vol * 0.4, 0.06);
+      this.burst(d, t + 0.022, 'bandpass', 2600, 4, 0.001, vol * 0.18, 0.03);
+      this.burst(d, t + 0.047, 'bandpass', 2900, 4, 0.001, vol * 0.1, 0.03);
+    } else {
+      this.burst(d, t, 'bandpass', 420 + Math.random() * 160, 1.1, 0.002, vol * 0.45, 0.07);
+      this.burst(d, t + 0.01, 'highpass', 1800, 0.7, 0.01, vol * (surf === 2 ? 0.32 : 0.12), surf === 2 ? 0.26 : 0.12);
+    }
+    this.tone(d, t, 'sine', 80, 50, 0.002, vol * 0.25, 0.08);
+  },
+  pickup(heavy) {
+    if (!this.ready) return; const t = this.now(), d = this.wetSend(0.4);
+    this.tone(d, t, 'sine', 1800, 1750, 0.002, 0.12, 0.25);
+    this.tone(d, t + 0.01, 'sine', 2710, 2700, 0.002, 0.07, 0.2);
+    if (heavy) { this.burst(d, t, 'bandpass', 400, 2, 0.002, 0.6, 0.12); this.tone(d, t, 'sine', 90, 50, 0.002, 0.5, 0.18); }
+  },
+  uiBlip(f) { if (!this.ready) return; this.tone(this.dry, this.now(), 'sine', f || 880, f || 880, 0.003, 0.05, 0.08); },
+  // ---------- entity ----------
+  heartbeat(intensity) {
+    const t = this.now(), lp = this.filt('lowpass', 160, 0.8); lp.connect(this.master);
+    this.tone(lp, t, 'sine', 62, 38, 0.006, 0.9 * intensity, 0.16);
+    this.tone(lp, t + 0.17, 'sine', 55, 36, 0.006, 0.55 * intensity, 0.14);
+  },
+  entityStep(vol) {
+    if (!this.ready) return; const t = this.now();
+    this.tone(this.entPan, t, 'sine', 58, 36, 0.003, 0.9 * vol, 0.18);
+    this.burst(this.entPan, t, 'lowpass', 300, 0.7, 0.003, 0.6 * vol, 0.12);
+    this.burst(this.entPan, t + 0.03, 'bandpass', 3100, 9, 0.001, 0.5 * vol, 0.012);
+  },
+  clickTrain(n, vol) {
+    const t = this.now(); let tt = t;
+    for (let i = 0; i < n; i++) {
+      this.burst(this.entPan, tt, 'bandpass', 2500 + Math.random() * 1500, 7, 0.001, vol * (0.6 + Math.random() * 0.6), 0.014);
+      tt += 0.022 + Math.random() * 0.03;
+    }
+  },
+  shriek() {
+    if (!this.ready) return; const t = this.now();
+    const ws = this.ctx.createWaveShaper(); ws.curve = this.curve; const g = this.gain(0);
+    ws.connect(g); g.connect(this.entPan);
+    const n = this.src(this.noise, true), bp = this.filt('bandpass', 700, 4);
+    bp.frequency.setValueAtTime(700, t); bp.frequency.exponentialRampToValueAtTime(2800, t + 0.35);
+    n.connect(bp); bp.connect(ws);
+    const o = this.osc('sawtooth', 95); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.5); const og = this.gain(0.4); o.connect(og); og.connect(ws);
+    this.env(g.gain, t, 0.02, 0.5, 0.55);
+    n.start(t); o.start(t); n.stop(t + 0.7); o.stop(t + 0.7);
+    this.clickTrain(16, 0.9);
+  },
+  death() {
+    if (!this.ready) return; const t = this.now();
+    this.staticG.gain.cancelScheduledValues(t);
+    this.staticG.gain.setValueAtTime(0.9, t); this.staticG.gain.setValueAtTime(0.9, t + 0.8); this.staticG.gain.linearRampToValueAtTime(0, t + 0.95);
+    const ws = this.ctx.createWaveShaper(); ws.curve = this.curve; const g = this.gain(0); ws.connect(g); g.connect(this.master);
+    const o = this.osc('sawtooth', 160); o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.9); o.connect(ws);
+    const n = this.src(this.noise, true), bp = this.filt('bandpass', 1200, 2); n.connect(bp); bp.connect(ws);
+    g.gain.setValueAtTime(0.6, t); g.gain.setValueAtTime(0.6, t + 0.85); g.gain.linearRampToValueAtTime(0, t + 0.95);
+    o.start(t); n.start(t); o.stop(t + 1); n.stop(t + 1);
+    this.glitch(0.9);
+    this.master.gain.setValueAtTime(this.master.gain.value, t + 0.9);
+    this.master.gain.linearRampToValueAtTime(0.0, t + 1.0);
+  },
+  glitch(dur) {
+    if (!this.ready) return; const t = this.now();
+    this.glitchT = Math.max(this.glitchT, dur);
+    this.glitchG.gain.setTargetAtTime(0.05, t, 0.01);
+  },
+  staticBurst(level, dur) {
+    if (!this.ready) return; const t = this.now();
+    this.staticG.gain.setTargetAtTime(level, t, 0.02); this.staticG.gain.setTargetAtTime(0, t + dur, 0.15);
+  },
+  // ---------- set pieces / objectives ----------
+  collapse(x, y, z) {
+    if (!this.ready) return; const t = this.now();
+    const big = this.wetSend(0.8);
+    const n = this.src(this.brown, true), lp = this.filt('lowpass', 150, 0.8), g = this.gain(0);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1.4, t + 0.4); g.gain.setValueAtTime(1.4, t + 2.5); g.gain.exponentialRampToValueAtTime(0.0001, t + 5.5);
+    n.connect(lp); lp.connect(g); g.connect(big); n.start(t); n.stop(t + 6);
+    const o = this.osc('sawtooth', 34), olp = this.filt('lowpass', 220, 4), og = this.gain(0);
+    o.frequency.setValueAtTime(34, t); o.frequency.linearRampToValueAtTime(24, t + 4);
+    og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(0.5, t + 1.0); og.gain.linearRampToValueAtTime(0, t + 4.5);
+    o.connect(olp); olp.connect(og); og.connect(big); o.start(t); o.stop(t + 5);
+    const p = this.panner(x, y, z, 4, 0.7); this.out(p, 0.8);
+    for (let i = 0; i < 40; i++) {
+      const tt = t + 0.4 + Math.random() * 2.8;
+      this.burst(p, tt, 'bandpass', 200 + Math.random() * 1600, 3, 0.002, 0.3 + Math.random() * 0.8, 0.05 + Math.random() * 0.2);
+    }
+    this.burst(p, t + 0.5, 'lowpass', 400, 0.8, 0.005, 1.2, 0.8);
+    this.groan(x, 3, z);
+  },
+  genInsert(x, y, z) {
+    if (!this.ready) return; const t = this.now(), p = this.panner(x, y, z, 3, 0.8); this.out(p, 0.8);
+    this.tone(p, t, 'sine', 95, 45, 0.003, 1.0, 0.3);
+    this.burst(p, t, 'bandpass', 450, 30, 0.002, 1.2, 1.8);
+    this.burst(p, t, 'bandpass', 1210, 30, 0.002, 0.8, 1.4);
+    const o = this.osc('sawtooth', 110), bp = this.filt('bandpass', 800, 2), g = this.gain(0);
+    const am = this.osc('square', 50), amg = this.gain(0.3); am.connect(amg); amg.connect(g.gain);
+    g.gain.setValueAtTime(0.0001, t + 0.15); g.gain.exponentialRampToValueAtTime(0.5, t + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+    o.connect(bp); bp.connect(g); g.connect(p); o.start(t); am.start(t); o.stop(t + 1.7); am.stop(t + 1.7);
+  },
+  powerOn(x, y, z) {
+    if (!this.ready) return; const t = this.now(), d = this.wetSend(0.7);
+    const o = this.osc('sawtooth', 28), lp = this.filt('lowpass', 300, 2), g = this.gain(0);
+    o.frequency.setValueAtTime(28, t); lp.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(110, t + 3); lp.frequency.exponentialRampToValueAtTime(1400, t + 3);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 2.8); g.gain.exponentialRampToValueAtTime(0.0001, t + 4);
+    o.connect(lp); lp.connect(g); g.connect(d); o.start(t); o.stop(t + 4.1);
+    const p = this.panner(x, y, z, 3, 1); this.out(p, 0.5);
+    const h1 = this.osc('sawtooth', 50), h2 = this.osc('sine', 100), hl = this.filt('lowpass', 380, 1), hg = this.gain(0);
+    hg.gain.setValueAtTime(0, t); hg.gain.linearRampToValueAtTime(0.18, t + 3);
+    h1.connect(hl); h2.connect(hl); hl.connect(hg); hg.connect(p); h1.start(t); h2.start(t);
+    this.genHum = [h1, h2];
+  },
+  liftCall(x, y, z, dur) {
+    if (!this.ready) return; const t = this.now(), p = this.panner(x, y, z, 4, 0.8); this.out(p, 0.8);
+    this.tone(p, t, 'sine', 880, 880, 0.005, 0.4, 1.3); this.tone(p, t + 0.35, 'sine', 660, 660, 0.005, 0.35, 1.5);
+    const n = this.src(this.brown, true), lp = this.filt('lowpass', 220, 1.5), g = this.gain(0);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + dur);
+    const lfo = this.osc('sine', 2.3), lg = this.gain(80); lfo.connect(lg); lg.connect(lp.frequency);
+    n.connect(lp); lp.connect(g); g.connect(p); n.start(t); lfo.start(t); n.stop(t + dur + 0.4); lfo.stop(t + dur + 0.4);
+    for (let i = 0; i < 14; i++) this.burst(p, t + 1 + Math.random() * (dur - 1), 'bandpass', 300 + Math.random() * 600, 25, 0.002, 0.4, 0.6);
+  },
+  liftArrive(x, y, z) {
+    if (!this.ready) return; const t = this.now(), p = this.panner(x, y, z, 4, 0.8); this.out(p, 0.8);
+    this.tone(p, t, 'sine', 70, 40, 0.003, 1.0, 0.4);
+    this.burst(p, t, 'bandpass', 380, 30, 0.002, 1.0, 1.5);
+    this.tone(p, t + 0.5, 'sine', 1046, 1046, 0.005, 0.35, 1.6);
+    this.burst(p, t + 0.6, 'bandpass', 1500, 2, 0.3, 0.3, 1.0);
+  },
+  ascend() {
+    if (!this.ready) return; const t = this.now(), d = this.wetSend(0.4);
+    const n = this.src(this.brown, true), lp = this.filt('lowpass', 180, 1), g = this.gain(0);
+    lp.frequency.setValueAtTime(180, t); lp.frequency.linearRampToValueAtTime(600, t + 4);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + 1.5); g.gain.linearRampToValueAtTime(0, t + 4.5);
+    n.connect(lp); lp.connect(g); g.connect(d); n.start(t); n.stop(t + 5);
+    this.master.gain.setValueAtTime(this.master.gain.value, t + 3); this.master.gain.linearRampToValueAtTime(0, t + 4.5);
+  },
+  logStatic(on) { if (!this.ready) return; this.logG.gain.setTargetAtTime(on ? 0.035 : 0, this.now(), 0.2); },
+  stopRunSounds() {
+    if (!this.ready) return;
+    if (this.genHum) { for (const o of this.genHum) { try { o.stop(); } catch (e) {} } this.genHum = null; }
+    this.sweepStop(); this.silenceEntity(); this.logStatic(false);
+    const t = this.now();
+    this.staticG.gain.cancelScheduledValues(t); this.staticG.gain.setValueAtTime(0, t);
+    this.master.gain.cancelScheduledValues(t); this.master.gain.setValueAtTime(Config.audio.master, t);
+  },
+  fuseHum(x, y, z) {
+    if (!this.ready) return null;
+    const p = this.panner(x, y, z, 0.8, 1.6); this.out(p, 0.2);
+    const o = this.osc('sine', 120), o2 = this.osc('square', 60), lp = this.filt('lowpass', 500, 1), g = this.gain(0.05), g2 = this.gain(0.15);
+    o2.connect(g2); g2.connect(lp); o.connect(lp); lp.connect(g); g.connect(p); o.start(); o2.start();
+    return { stop() { try { o.stop(); o2.stop(); } catch (e) {} } };
+  },
+};
+
+// =====================================================================
+// SECTION: LevelGen  — seeded procedural facility on a 1 m grid
+// =====================================================================
+const ROOM_NAMES = {
+  hub: 'CENTRAL HUB', generator: 'GENERATOR HALL', lab: 'HYDROACOUSTICS LAB', office: 'SURVEY OFFICE',
+  quarters: 'CREW QUARTERS', storage: 'STORES', pump: 'PUMP ROOM', medbay: 'MEDICAL BAY',
+};
+const LevelGen = {
+  generate(seed, diff) {
+    const C = Config.world;
+    const rng = mulberry32((seed * 2654435761) ^ 0x9e3779b9);
+    const ri = (a, b) => a + Math.floor(rng() * (b - a + 1));
+    const W = C.gridW, H = C.gridH, N = W * H;
+    const L = {
+      seed, W, H,
+      kind: new Uint8Array(N), ceil: new Float32Array(N), room: new Int16Array(N).fill(-1),
+      surf: new Uint8Array(N), navBlock: new Uint8Array(N), keep: new Uint8Array(N),
+      rooms: [], props: [], pickups: [], surfaces: [],
+      hub: null, gen: null, fuseRooms: [], spawn: { x: 0, z: 0, yaw: 0 }, entitySpawn: { x: 0, z: 0 },
+      lift: null, genPanel: -1, genSlots: [], callPanel: -1, liftDoors: [],
+    };
+    const idx = (x, z) => z * W + x;
+    const open = (i) => L.kind[i] !== KIND.SOLID && L.kind[i] !== KIND.RUBBLE;
+    const addRoom = (x, z, w, h, type) => {
+      const r = { id: L.rooms.length, x, z, w, h, cx: x + w / 2, cz: z + h / 2, type, ceil: 0, wing: -1, name: '' };
+      L.rooms.push(r);
+      return r;
+    };
+    // ---- rooms ----
+    const hs = C.hubSize, hx = Math.floor(W / 2 - hs / 2), hz = Math.floor(H / 2 - hs / 2);
+    L.hub = addRoom(hx, hz, hs, hs, 'hub');
+    const target = ri(C.roomsMin, C.roomsMax);
+    for (let a = 0; a < 3000 && L.rooms.length < target; a++) {
+      const big = rng() < C.bigRoomChance;
+      const w = big ? ri(11, C.bigRoomMax) : ri(C.roomMin, C.roomMax);
+      const h = big ? ri(9, C.bigRoomMax - 2) : ri(C.roomMin, C.roomMax);
+      const x = ri(3, W - w - 3), z = ri(3, H - h - 3);
+      let ok = true;
+      for (const r of L.rooms) {
+        const m = C.roomMargin;
+        if (x < r.x + r.w + m && x + w + m > r.x && z < r.z + r.h + m && z + h + m > r.z) { ok = false; break; }
+      }
+      if (ok) addRoom(x, z, w, h, 'room');
+    }
+    // ---- graph: MST + loops ----
+    const n = L.rooms.length, dist2 = (a, b) => (a.cx - b.cx) ** 2 + (a.cz - b.cz) ** 2;
+    const inTree = new Array(n).fill(false); inTree[0] = true;
+    const edges = [], adj = Array.from({ length: n }, () => []);
+    for (let k = 1; k < n; k++) {
+      let best = 1e9, bi = -1, bj = -1;
+      for (let i = 0; i < n; i++) if (inTree[i]) for (let j = 0; j < n; j++) if (!inTree[j]) {
+        const d = dist2(L.rooms[i], L.rooms[j]); if (d < best) { best = d; bi = i; bj = j; }
+      }
+      inTree[bj] = true; edges.push([bi, bj, false]); adj[bi].push(bj); adj[bj].push(bi);
+    }
+    const hops = (a, b) => {
+      const d = new Array(n).fill(-1); d[a] = 0; const q = [a];
+      while (q.length) { const c = q.shift(); for (const nb of adj[c]) if (d[nb] < 0) { d[nb] = d[c] + 1; q.push(nb); } }
+      return d[b];
+    };
+    const cands = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const d = Math.sqrt(dist2(L.rooms[i], L.rooms[j])); if (d < 36) cands.push([i, j, d]); }
+    cands.sort((a, b) => a[2] - b[2]);
+    let loops = 0;
+    for (const [i, j] of cands) {
+      if (loops >= C.extraLoops) break;
+      if (adj[i].includes(j)) continue;
+      if (hops(i, j) >= 3 && rng() < 0.85) {
+        edges.push([i, j, rng() < C.crawlChance]); adj[i].push(j); adj[j].push(i); loops++;
+      }
+    }
+    // ---- carve rooms ----
+    for (const r of L.rooms) {
+      r.ceil = r.type === 'hub' ? C.hubCeil : C.roomCeilMin + rng() * (C.roomCeilMax - C.roomCeilMin);
+      for (let z = r.z; z < r.z + r.h; z++) for (let x = r.x; x < r.x + r.w; x++) {
+        const i = idx(x, z); L.kind[i] = KIND.ROOM; L.room[i] = r.id; L.ceil[i] = r.ceil;
+      }
+    }
+    // ---- carve corridors ----
+    const carveCell = (x, z, crawl) => {
+      if (x < 1 || z < 1 || x >= W - 1 || z >= H - 1) return;
+      const i = idx(x, z), k = L.kind[i];
+      if (k === KIND.ROOM) return;
+      if (crawl) { if (k === KIND.SOLID) { L.kind[i] = KIND.CRAWL; L.ceil[i] = C.crawlCeil; } }
+      else if (k !== KIND.CORRIDOR) { L.kind[i] = KIND.CORRIDOR; L.ceil[i] = C.corridorCeil; }
+    };
+    for (const [a, b, crawl] of edges) {
+      const A = L.rooms[a], B = L.rooms[b];
+      const ax = Math.floor(A.cx), az = Math.floor(A.cz), bx = Math.floor(B.cx), bz = Math.floor(B.cz);
+      const wd = crawl ? 1 : 2;
+      const hFirst = rng() < 0.5;
+      const cx = hFirst ? bx : ax, cz = hFirst ? az : bz;
+      const seg = (x0, z0, x1, z1) => {
+        const sx = Math.sign(x1 - x0), sz = Math.sign(z1 - z0);
+        let x = x0, z = z0;
+        for (let g = 0; g < 400; g++) {
+          for (let o = 0; o < wd; o++) { if (sx !== 0) carveCell(x, z + o, crawl); else carveCell(x + o, z, crawl); }
+          if (x === x1 && z === z1) break;
+          x += sx; z += sz;
+        }
+        for (let o = 0; o < wd; o++) for (let p = 0; p < wd; p++) carveCell(x1 + o, z1 + p, crawl);
+      };
+      seg(ax, az, cx, cz); seg(cx, cz, bx, bz);
+    }
+    // ---- choose special rooms ----
+    const hub = L.hub;
+    const others = L.rooms.filter((r) => r !== hub);
+    let bestOff = 0, bestMin = -1;
+    for (let s = 0; s < 24; s++) {
+      const off = (s / 24) * TAU, cnt = [0, 0, 0];
+      for (const r of others) cnt[this.wingOf(r, hub, off)]++;
+      const m = Math.min(cnt[0], cnt[1], cnt[2]);
+      if (m > bestMin) { bestMin = m; bestOff = off; }
+    }
+    for (const r of others) r.wing = this.wingOf(r, hub, bestOff);
+    hub.wing = -1;
+    const dHub = (r) => Math.sqrt(dist2(r, hub));
+    let genCands = others.filter((r) => Math.min(r.w, r.h) >= 8 && dHub(r) > 9);
+    if (!genCands.length) genCands = others.slice().sort((a, b) => b.w * b.h - a.w * a.h).slice(0, 3);
+    genCands.sort((a, b) => dHub(a) - dHub(b));
+    L.gen = genCands[0]; L.gen.type = 'generator'; L.gen.ceil = Math.max(L.gen.ceil, 4.2);
+    for (let wing = 0; wing < 3; wing++) {
+      const inW = others.filter((r) => r.wing === wing && r !== L.gen && !L.fuseRooms.includes(r));
+      if (inW.length) { inW.sort((a, b) => dHub(b) - dHub(a)); L.fuseRooms.push(inW[0]); }
+    }
+    while (L.fuseRooms.length < 3) {
+      const rest = others.filter((r) => r !== L.gen && !L.fuseRooms.includes(r)).sort((a, b) => dHub(b) - dHub(a));
+      if (!rest.length) break;
+      L.fuseRooms.push(rest[0]);
+    }
+    const pool = ['lab', 'quarters', 'storage', 'office', 'pump', 'medbay'];
+    let pi = ri(0, 5);
+    for (const r of others) if (r.type === 'room') { r.type = pool[pi % pool.length]; pi += 1 + (rng() < 0.3 ? 1 : 0); }
+    for (const r of L.rooms) {
+      r.name = ROOM_NAMES[r.type] || 'SECTION';
+      if (r.wing >= 0) r.name = 'WING ' + 'ABC'[r.wing] + ' · ' + r.name;
+      for (let z = r.z; z < r.z + r.h; z++) for (let x = r.x; x < r.x + r.w; x++) L.ceil[idx(x, z)] = r.ceil;
+    }
+    // ---- surfaces: 0 wet metal, 1 grating, 2 flooded ----
+    for (let i = 0; i < N; i++) {
+      const k = L.kind[i];
+      if (k === KIND.CORRIDOR) L.surf[i] = 1;
+      else if (k === KIND.ROOM) {
+        const t = L.rooms[L.room[i]].type;
+        L.surf[i] = (t === 'hub' || t === 'generator' || t === 'lab') ? 1 : (t === 'pump' || t === 'storage') ? 2 : 0;
+      }
+    }
+    // ---- keep-clear mask near openings ----
+    for (let z = 1; z < H - 1; z++) for (let x = 1; x < W - 1; x++) {
+      const i = idx(x, z); if (L.kind[i] !== KIND.ROOM) continue;
+      const rid = L.room[i];
+      const nb = [idx(x + 1, z), idx(x - 1, z), idx(x, z + 1), idx(x, z - 1)];
+      let door = false;
+      for (const j of nb) if (open(j) && L.room[j] !== rid) door = true;
+      if (door) for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+        const xx = x + dx, zz = z + dz; if (xx > 0 && zz > 0 && xx < W && zz < H) L.keep[idx(xx, zz)] = 1;
+      }
+    }
+    // ---- collapsed ceiling patches ----
+    for (const r of others) {
+      if (r === L.gen || r.w < 8 || r.h < 8 || rng() > C.collapsedPatchChance) continue;
+      const pw = ri(2, 4), ph = ri(2, 4), px = ri(r.x + 2, r.x + r.w - 2 - pw), pz = ri(r.z + 2, r.z + r.h - 2 - ph);
+      for (let z = pz; z < pz + ph; z++) for (let x = px; x < px + pw; x++) L.ceil[idx(x, z)] = 1.45 + rng() * 0.95;
+      r.collapse = { x: px, z: pz, w: pw, h: ph };
+    }
+    // ---- spawn (hub, south of lift) ----
+    const lx = hub.cx, lz = hub.cz;
+    L.spawn.x = lx + 0.5; L.spawn.z = lz + 4.2; L.spawn.yaw = Math.PI;
+    L.spawnCell = idx(Math.floor(L.spawn.x), Math.floor(L.spawn.z));
+    // ---- props ----
+    const P = L.props;
+    const box = (x0, y0, z0, x1, y1, z1, type, solid) => P.push({ x0, y0, z0, x1, y1, z1, type: type === undefined ? SURF.PROP : type, solid: solid === false ? 0 : 1, active: 1 }) - 1;
+    const cellsOver = (x0, z0, x1, z1, fn) => {
+      for (let z = Math.floor(z0 + 0.02); z <= Math.floor(z1 - 0.02); z++) for (let x = Math.floor(x0 + 0.02); x <= Math.floor(x1 - 0.02); x++) {
+        if (x < 0 || z < 0 || x >= W || z >= H) { if (fn(-1) === false) return false; continue; }
+        if (fn(idx(x, z)) === false) return false;
+      }
+      return true;
+    };
+    const vis = new Uint8Array(N), queue = new Int32Array(N);
+    const countReach = () => {
+      vis.fill(0); let h = 0, t = 0; queue[t++] = L.spawnCell; vis[L.spawnCell] = 1;
+      while (h < t) {
+        const c = queue[h++], x = c % W, z = (c / W) | 0;
+        if (x > 0) { const j = c - 1; if (!vis[j] && open(j) && !L.navBlock[j]) { vis[j] = 1; queue[t++] = j; } }
+        if (x < W - 1) { const j = c + 1; if (!vis[j] && open(j) && !L.navBlock[j]) { vis[j] = 1; queue[t++] = j; } }
+        if (z > 0) { const j = c - W; if (!vis[j] && open(j) && !L.navBlock[j]) { vis[j] = 1; queue[t++] = j; } }
+        if (z < H - 1) { const j = c + W; if (!vis[j] && open(j) && !L.navBlock[j]) { vis[j] = 1; queue[t++] = j; } }
+      }
+      return t;
+    };
+    let reachable = countReach();
+    const tmp = [];
+    const place = (x0, z0, x1, z1, build, opts) => {
+      const allowKeep = opts && opts.allowKeep;
+      tmp.length = 0;
+      const ok = cellsOver(x0, z0, x1, z1, (i) => {
+        if (i < 0 || L.kind[i] !== KIND.ROOM || L.navBlock[i] || (!allowKeep && L.keep[i])) return false;
+        tmp.push(i);
+      });
+      if (!ok || !tmp.length) return false;
+      for (const i of tmp) L.navBlock[i] = 1;
+      const r2 = countReach();
+      if (r2 !== reachable - tmp.length) { for (const i of tmp) L.navBlock[i] = 0; return false; }
+      reachable = r2;
+      build();
+      return true;
+    };
+    // hub: lift shaft + call panel + columns
+    {
+      const s = 1.6, wt = 0.2, ce = hub.ceil;
+      L.lift = { x: lx, z: lz, half: s, doorZ: lz + s };
+      tmp.length = 0;
+      cellsOver(lx - s, lz - s, lx + s, lz + s, (i) => { L.navBlock[i] = 1; });
+      reachable = countReach();
+      box(lx - s, 0, lz - s, lx + s, ce, lz - s + wt);
+      box(lx - s, 0, lz - s, lx - s + wt, ce, lz + s);
+      box(lx + s - wt, 0, lz - s, lx + s, ce, lz + s);
+      box(lx - s, 0, lz + s - wt, lx - 1.0, ce, lz + s);
+      box(lx + 1.0, 0, lz + s - wt, lx + s, ce, lz + s);
+      box(lx - 1.0, 2.45, lz + s - wt, lx + 1.0, ce, lz + s);
+      L.liftDoors.push(box(lx - 1.0, 0, lz + s - wt * 0.8, lx, 2.45, lz + s - wt * 0.2, SURF.INTERACT));
+      L.liftDoors.push(box(lx, 0, lz + s - wt * 0.8, lx + 1.0, 2.45, lz + s - wt * 0.2, SURF.INTERACT));
+      for (const sx of [-0.7, 0.7]) box(lx + sx - 0.03, 0, lz - 0.03, lx + sx + 0.03, ce, lz + 0.03);
+      box(lx - s + wt, 2.9, lz - s + wt, lx + s - wt, 3.0, lz + s - wt, SURF.PROP, false); // car roof
+      // car floor lip + handrail (green when visible through doors)
+      box(lx - 1.3, 0.95, lz - s + wt, lx + 1.3, 1.0, lz - s + wt + 0.06, SURF.INTERACT, false);
+      // call panel on a post
+      const cpx = lx + 2.6, cpz = lz + 2.2;
+      box(cpx - 0.08, 0, cpz - 0.08, cpx + 0.08, 1.1, cpz + 0.08);
+      L.callPanel = box(cpx - 0.2, 1.1, cpz - 0.12, cpx + 0.2, 1.45, cpz + 0.12, SURF.INTERACT);
+      L.callPos = { x: cpx, y: 1.28, z: cpz };
+      cellsOver(cpx - 0.1, cpz - 0.1, cpx + 0.1, cpz + 0.1, (i) => { L.navBlock[i] = 1; });
+      reachable = countReach();
+      for (const [ox, oz] of [[-4.6, -4.6], [4.6, -4.6], [-4.6, 4.6], [4.6, 4.6]]) {
+        const cx = lx + ox, cz = lz + oz;
+        place(cx - 0.35, cz - 0.35, cx + 0.35, cz + 0.35, () => {
+          box(cx - 0.35, 0, cz - 0.35, cx + 0.35, ce, cz + 0.35);
+          box(cx - 0.45, 0, cz - 0.45, cx + 0.45, 0.4, cz + 0.45);
+          box(cx - 0.45, ce - 0.4, cz - 0.45, cx + 0.45, ce, cz + 0.45);
+        }, { allowKeep: true });
+      }
+    }
+    // generator machine
+    {
+      const g = L.gen, ce = g.ceil;
+      const tries = [[0, -0.8], [0, -1.5], [0, 0], [-1, -1], [1, -1], [0, 1]];
+      for (const [ox, oz] of tries) {
+        const gx = g.cx + ox, gz = g.cz + oz;
+        const ok = place(gx - 1.6, gz - 0.9, gx + 1.6, gz + 1.05, () => {
+          box(gx - 1.6, 0, gz - 0.9, gx + 1.6, 0.25, gz + 0.9);
+          box(gx - 1.45, 0.25, gz - 0.8, gx + 1.45, 2.0, gz + 0.8);
+          for (let k = 0; k < 7; k++) { const fx = gx - 1.3 + k * 0.4; box(fx, 0.4, gz - 0.9, fx + 0.12, 1.8, gz - 0.8); }
+          box(gx + 0.6, 2.0, gz - 0.35, gx + 1.1, ce, gz + 0.15);
+          box(gx - 1.2, 2.0, gz - 0.5, gx - 0.2, 2.35, gz + 0.5);
+          L.genPanel = box(gx - 0.7, 0.85, gz + 0.8, gx + 0.7, 1.7, gz + 0.95, SURF.INTERACT);
+          for (let k = 0; k < 3; k++) {
+            const sx = gx - 0.45 + k * 0.45;
+            const s = box(sx - 0.08, 1.02, gz + 0.93, sx + 0.08, 1.38, gz + 1.03, SURF.OBJECTIVE, false);
+            P[s].active = 0; L.genSlots.push(s);
+          }
+          L.genPos = { x: gx, y: 1.3, z: gz + 0.9 };
+        });
+        if (ok) break;
+      }
+      if (L.genPanel < 0) { // guaranteed fallback: free-standing panel
+        const gx = g.cx, gz = g.cz;
+        L.genPanel = box(gx - 0.5, 0.85, gz - 0.05, gx + 0.5, 1.7, gz + 0.05, SURF.INTERACT);
+        for (let k = 0; k < 3; k++) { const sx = gx - 0.3 + k * 0.3; const s = box(sx - 0.06, 1.02, gz + 0.05, sx + 0.06, 1.38, gz + 0.12, SURF.OBJECTIVE, false); P[s].active = 0; L.genSlots.push(s); }
+        L.genPos = { x: gx, y: 1.3, z: gz };
+      }
+    }
+    // furniture builders
+    const surfaces = L.surfaces;
+    const desk = (x, z, rot, r) => {
+      const w = rot ? 0.7 : 1.4, d = rot ? 1.4 : 0.7;
+      return place(x, z, x + w, z + d, () => {
+        box(x, 0.72, z, x + w, 0.77, z + d);
+        if (!rot) { box(x + 0.03, 0, z + 0.05, x + 0.08, 0.72, z + d - 0.05); box(x + w - 0.08, 0, z + 0.05, x + w - 0.03, 0.72, z + d - 0.05); box(x + 0.08, 0.3, z + d - 0.06, x + w - 0.08, 0.72, z + d - 0.03); }
+        else { box(x + 0.05, 0, z + 0.03, x + w - 0.05, 0.72, z + 0.08); box(x + 0.05, 0, z + d - 0.08, x + w - 0.05, 0.72, z + d - 0.03); box(x + w - 0.06, 0.3, z + 0.08, x + w - 0.03, 0.72, z + d - 0.08); }
+        if (rng() < 0.65) {
+          if (!rot) box(x + w * 0.3, 0.77, z + d * 0.62, x + w * 0.66, 1.12, z + d * 0.7);
+          else box(x + w * 0.62, 0.77, z + d * 0.3, x + w * 0.7, 1.12, z + d * 0.66);
+        }
+        surfaces.push({ room: r.id, x: x + w * 0.3, y: 0.77, z: z + d * 0.3 });
+      });
+    };
+    const shelf = (x, z, alongX, len, r) => {
+      const w = alongX ? len : 0.5, d = alongX ? 0.5 : len;
+      return place(x, z, x + w, z + d, () => {
+        const pst = 0.05;
+        box(x, 0, z, x + pst, 2.0, z + pst); box(x + w - pst, 0, z, x + w, 2.0, z + pst);
+        box(x, 0, z + d - pst, x + pst, 2.0, z + d); box(x + w - pst, 0, z + d - pst, x + w, 2.0, z + d);
+        for (const y of [0.12, 0.6, 1.08, 1.56, 1.97]) box(x, y, z, x + w, y + 0.03, z + d);
+        for (let k = 0; k < 4; k++) {
+          if (rng() < 0.4) continue;
+          const y = [0.15, 0.63, 1.11, 1.59][k], bw = 0.2 + rng() * 0.3, bh = 0.15 + rng() * 0.28;
+          const ox = alongX ? 0.1 + rng() * (len - 0.5) : 0.05, oz = alongX ? 0.05 : 0.1 + rng() * (len - 0.5);
+          box(x + ox, y, z + oz, x + ox + (alongX ? bw : 0.38), y + bh, z + oz + (alongX ? 0.38 : bw));
+        }
+      });
+    };
+    const lockers = (x, z, alongX, count) => {
+      const w = alongX ? count * 0.56 : 0.5, d = alongX ? 0.5 : count * 0.56;
+      return place(x, z, x + w, z + d, () => {
+        for (let k = 0; k < count; k++) {
+          const o = k * 0.56;
+          if (alongX) box(x + o, 0, z, x + o + 0.53, 1.95, z + 0.5); else box(x, 0, z + o, x + 0.5, 1.95, z + o + 0.53);
+        }
+      });
+    };
+    const bunk = (x, z, alongX) => {
+      const w = alongX ? 2.0 : 0.9, d = alongX ? 0.9 : 2.0;
+      return place(x, z, x + w, z + d, () => {
+        for (const [px, pz] of [[x, z], [x + w - 0.06, z], [x, z + d - 0.06], [x + w - 0.06, z + d - 0.06]]) box(px, 0, pz, px + 0.06, 1.9, pz + 0.06);
+        box(x, 0.32, z, x + w, 0.5, z + d); box(x, 1.28, z, x + w, 1.44, z + d);
+      });
+    };
+    const crates = (x, z) => place(x, z, x + 1, z + 1, () => {
+      let y = 0; const n = 1 + Math.floor(rng() * 3);
+      for (let k = 0; k < n; k++) { const s = 0.95 - k * 0.15 - rng() * 0.1, o = (1 - s) * rng(); box(x + o, y, z + o, x + o + s, y + s, z + o + s); y += s; }
+    });
+    const tank = (x, z, ce) => place(x, z, x + 2, z + 2, () => {
+      box(x + 0.15, 0, z + 0.15, x + 1.85, 2.6, z + 1.85);
+      for (const y of [0.4, 1.3, 2.2]) box(x + 0.08, y, z + 0.08, x + 1.92, y + 0.12, z + 1.92);
+      box(x + 0.8, 2.6, z + 0.8, x + 1.2, ce, z + 1.2);
+    });
+    const bed = (x, z, alongX) => {
+      const w = alongX ? 2.0 : 0.95, d = alongX ? 0.95 : 2.0;
+      return place(x, z, x + w, z + d, () => {
+        box(x, 0.45, z, x + w, 0.62, z + d);
+        for (const [px, pz] of [[x, z], [x + w - 0.05, z], [x, z + d - 0.05], [x + w - 0.05, z + d - 0.05]]) box(px, 0, pz, px + 0.05, 0.45, pz + 0.05);
+        if (alongX) box(x, 0.62, z, x + 0.05, 1.0, z + d); else box(x, 0.62, z, x + w, 1.0, z + 0.05);
+      });
+    };
+    const rubble = (x, z) => place(x, z, x + 1, z + 1, () => {
+      const n = 3 + Math.floor(rng() * 4);
+      for (let k = 0; k < n; k++) {
+        const s = 0.2 + rng() * 0.6, ox = rng() * (1 - s), oz = rng() * (1 - s), h = 0.1 + rng() * 0.6;
+        box(x + ox, 0, z + oz, x + ox + s, h, z + oz + s);
+      }
+    }, { allowKeep: false });
+    // per-room furnishing
+    for (const r of L.rooms) {
+      const ce = r.ceil, x0 = r.x, z0 = r.z, x1 = r.x + r.w, z1 = r.z + r.h;
+      // wall ribs + ceiling beams + high pipes: structure that makes rooms legible
+      for (let x = x0 + 1; x < x1 - 1; x += 2) {
+        if (L.kind[idx(x, z0 - 1)] === KIND.SOLID) box(x, 0, z0, x + 0.16, ce, z0 + 0.1, SURF.PROP, false);
+        if (L.kind[idx(x, z1)] === KIND.SOLID) box(x, 0, z1 - 0.1, x + 0.16, ce, z1, SURF.PROP, false);
+      }
+      for (let z = z0 + 1; z < z1 - 1; z += 2) {
+        if (L.kind[idx(x0 - 1, z)] === KIND.SOLID) box(x0, 0, z, x0 + 0.1, ce, z + 0.16, SURF.PROP, false);
+        if (L.kind[idx(x1, z)] === KIND.SOLID) box(x1 - 0.1, 0, z, x1, ce, z + 0.16, SURF.PROP, false);
+      }
+      if (r.w <= r.h) for (let z = z0 + 2; z < z1 - 1; z += 3) box(x0, ce - 0.32, z, x1, ce, z + 0.2, SURF.PROP, false);
+      else for (let x = x0 + 2; x < x1 - 1; x += 3) box(x, ce - 0.32, z0, x + 0.2, ce, z1, SURF.PROP, false);
+      box(x0 + 0.12, ce - 0.62, z0 + 0.12, x1 - 0.12, ce - 0.45, z0 + 0.3, SURF.PROP, false);
+      if (rng() < 0.6) box(x0 + 0.12, ce - 0.9, z1 - 0.32, x1 - 0.12, ce - 0.76, z1 - 0.16, SURF.PROP, false);
+      for (const [cx, cz] of [[x0 + 0.1, z0 + 0.1], [x1 - 0.3, z1 - 0.3]]) box(cx, 0, cz, cx + 0.2, ce, cz + 0.2, SURF.PROP, false);
+      if (r.type === 'hub') continue;
+      if (r.collapse) {
+        const c = r.collapse;
+        for (let k = 0; k < 3; k++) rubble(c.x + Math.floor(rng() * c.w), c.z + Math.floor(rng() * c.h));
+        for (let z = c.z; z < c.z + c.h; z++) for (let x = c.x; x < c.x + c.w; x++) {
+          const cc = L.ceil[idx(x, z)];
+          if (rng() < 0.5) box(x + 0.1, cc - 0.5 - rng() * 0.4, z + 0.1, x + 0.6 + rng() * 0.3, cc, z + 0.7, SURF.PROP, false);
+        }
+      }
+      const wallRun = (fn, count) => {
+        for (let k = 0; k < count * 4 && count > 0; k++) {
+          const side = Math.floor(rng() * 4);
+          let ok;
+          if (side === 0) ok = fn(x0 + 1 + rng() * (r.w - 4), z0, true);
+          else if (side === 1) ok = fn(x0 + 1 + rng() * (r.w - 4), z1 - 0.5, true);
+          else if (side === 2) ok = fn(x0, z0 + 1 + rng() * (r.h - 4), false);
+          else ok = fn(x1 - 0.5, z0 + 1 + rng() * (r.h - 4), false);
+          if (ok) count--;
+        }
+      };
+      const interior = (fn, count) => {
+        for (let k = 0; k < count * 6 && count > 0; k++) {
+          const x = x0 + 2 + Math.floor(rng() * Math.max(1, r.w - 5)), z = z0 + 2 + Math.floor(rng() * Math.max(1, r.h - 5));
+          if (fn(x, z)) count--;
+        }
+      };
+      const area = r.w * r.h;
+      switch (r.type) {
+        case 'lab':
+          interior((x, z) => desk(x, z, rng() < 0.5 ? 0 : 1, r), 2 + Math.floor(area / 40));
+          wallRun((x, z, ax) => shelf(x, z, ax, 2, r), 2);
+          interior((x, z) => place(x, z, x + 3, z + 1, () => { box(x, 0, z, x + 3, 0.9, z + 1); box(x + 0.3, 0.9, z + 0.4, x + 0.9, 1.3, z + 0.9); box(x + 1.6, 0.9, z + 0.2, x + 2.2, 1.05, z + 0.6); surfaces.push({ room: r.id, x: x + 2.5, y: 0.9, z: z + 0.5 }); }), 1);
+          break;
+        case 'office':
+          interior((x, z) => desk(x, z, 0, r), 3 + Math.floor(area / 35));
+          wallRun((x, z, ax) => lockers(x, z, ax, 2), 2);
+          break;
+        case 'quarters':
+          wallRun((x, z, ax) => bunk(x, z, ax), 2 + Math.floor(area / 50));
+          wallRun((x, z, ax) => lockers(x, z, ax, 3 + Math.floor(rng() * 3)), 2);
+          interior((x, z) => desk(x, z, 0, r), 1);
+          break;
+        case 'storage':
+          interior((x, z) => shelf(x, z, rng() < 0.5, 3, r), 2 + Math.floor(area / 45));
+          interior((x, z) => crates(x, z), 3 + Math.floor(area / 30));
+          break;
+        case 'pump':
+          interior((x, z) => tank(x, z, ce), 1 + Math.floor(area / 60));
+          for (let k = 0; k < 3; k++) {
+            const y = 2.3 + k * 0.35; if (y > ce - 0.3) break;
+            if (rng() < 0.5) { const z = z0 + 1 + rng() * (r.h - 2); box(x0, y, z, x1, y + 0.32, z + 0.32, SURF.PROP, false); }
+            else { const x = x0 + 1 + rng() * (r.w - 2); box(x, y, z0, x + 0.32, y + 0.32, z1, SURF.PROP, false); }
+          }
+          interior((x, z) => crates(x, z), 2);
+          break;
+        case 'medbay':
+          wallRun((x, z, ax) => bed(x, z, ax), 2 + Math.floor(area / 45));
+          wallRun((x, z, ax) => lockers(x, z, ax, 2), 1);
+          interior((x, z) => desk(x, z, 1, r), 1);
+          break;
+        case 'generator':
+          interior((x, z) => crates(x, z), 2);
+          wallRun((x, z, ax) => shelf(x, z, ax, 2, r), 1);
+          break;
+      }
+      // floor debris (step-over height, does not block)
+      for (let k = 0; k < Math.floor(area / 10); k++) {
+        const x = x0 + 0.5 + rng() * (r.w - 1), z = z0 + 0.5 + rng() * (r.h - 1), s = 0.08 + rng() * 0.25;
+        box(x, 0, z, x + s, 0.04 + rng() * 0.12, z + s * (0.5 + rng()), SURF.PROP, false);
+      }
+    }
+    // corridor dressing: pipes along walls + ribs
+    for (let z = 1; z < H - 1; z++) for (let x = 1; x < W - 1; x++) {
+      const i = idx(x, z), k = L.kind[i];
+      if (k !== KIND.CORRIDOR && k !== KIND.CRAWL) continue;
+      const ce = L.ceil[i], crawl = k === KIND.CRAWL;
+      const n = L.kind[i - W] === KIND.SOLID, s = L.kind[i + W] === KIND.SOLID, w = L.kind[i - 1] === KIND.SOLID, e = L.kind[i + 1] === KIND.SOLID;
+      const py = crawl ? ce - 0.18 : ce - 0.42;
+      if (n) { box(x, py, z, x + 1, py + 0.14, z + 0.16, SURF.PROP, false); if (!crawl && x % 3 === 0) box(x, 0, z, x + 0.14, ce, z + 0.1, SURF.PROP, false); }
+      if (s) { box(x, py, z + 0.84, x + 1, py + 0.14, z + 1, SURF.PROP, false); if (!crawl && x % 3 === 0) box(x, 0, z + 0.9, x + 0.14, ce, z + 1, SURF.PROP, false); }
+      if (w) { box(x, py, z, x + 0.16, py + 0.14, z + 1, SURF.PROP, false); if (!crawl && z % 3 === 0) box(x, 0, z, x + 0.1, ce, z + 0.14, SURF.PROP, false); }
+      if (e) { box(x + 0.84, py, z, x + 1, py + 0.14, z + 1, SURF.PROP, false); if (!crawl && z % 3 === 0) box(x + 0.9, 0, z, x + 1, ce, z + 0.14, SURF.PROP, false); }
+      if (!crawl && !n && !s && !w && !e && (x + z) % 5 === 0) box(x + 0.4, ce - 0.12, z + 0.4, x + 0.6, ce, z + 0.6, SURF.PROP, false);
+    }
+    // door frames (green) at room openings
+    for (const r of L.rooms) {
+      const sides = [
+        { len: r.w, at: (k) => [r.x + k, r.z - 1], line: r.z, horiz: true },
+        { len: r.w, at: (k) => [r.x + k, r.z + r.h], line: r.z + r.h, horiz: true },
+        { len: r.h, at: (k) => [r.x - 1, r.z + k], line: r.x, horiz: false },
+        { len: r.h, at: (k) => [r.x + r.w, r.z + k], line: r.x + r.w, horiz: false },
+      ];
+      for (const sd of sides) {
+        let k = 0;
+        while (k < sd.len) {
+          const [cx, cz] = sd.at(k);
+          if (!open(idx(cx, cz)) || L.room[idx(cx, cz)] >= 0) { k++; continue; }
+          let e = k; let minC = 99;
+          while (e < sd.len) { const [ex, ez] = sd.at(e); const j = idx(ex, ez); if (!open(j) || L.room[j] >= 0) break; minC = Math.min(minC, L.ceil[j]); e++; }
+          if (e - k <= 3) {
+            const top = minC - 0.02, t = 0.12;
+            if (sd.horiz) {
+              const a = r.x + k, b = r.x + e, l = sd.line;
+              box(a, 0, l - t, a + t, top, l + t, SURF.INTERACT, false); box(b - t, 0, l - t, b, top, l + t, SURF.INTERACT, false);
+              box(a, top - 0.16, l - t, b, top, l + t, SURF.INTERACT, false);
+            } else {
+              const a = r.z + k, b = r.z + e, l = sd.line;
+              box(l - t, 0, a, l + t, top, a + t, SURF.INTERACT, false); box(l - t, 0, b - t, l + t, top, b, SURF.INTERACT, false);
+              box(l - t, top - 0.16, a, l + t, top, b, SURF.INTERACT, false);
+            }
+          }
+          k = e;
+        }
+      }
+    }
+    // ---- pickups ----
+    const freeSpot = (r, tries) => {
+      for (let k = 0; k < (tries || 60); k++) {
+        const x = r.x + 1 + Math.floor(rng() * (r.w - 2)), z = r.z + 1 + Math.floor(rng() * (r.h - 2)), i = idx(x, z);
+        if (L.kind[i] === KIND.ROOM && !L.navBlock[i] && vis[i]) return { x: x + 0.3 + rng() * 0.4, z: z + 0.3 + rng() * 0.4, i };
+      }
+      return null;
+    };
+    countReach();
+    const addPickup = (kind, x, y, z, sx, sy, sz, type) => {
+      const p = box(x - sx, y, z - sz, x + sx, y + sy * 2, z + sz, type, false);
+      L.pickups.push({ kind, prop: p, x, y: y + sy, z, active: true, seen: -99 });
+      return p;
+    };
+    for (let f = 0; f < L.fuseRooms.length; f++) {
+      const r = L.fuseRooms[f];
+      let s = null;
+      for (let k = 0; k < 80 && !s; k++) {
+        const c = freeSpot(r, 1); if (!c) continue;
+        const cx = Math.floor(c.x) + 0.5, cz = Math.floor(c.z) + 0.5;
+        if (place(cx - 0.25, cz - 0.25, cx + 0.25, cz + 0.25, () => { box(cx - 0.25, 0, cz - 0.25, cx + 0.25, 0.9, cz + 0.25); box(cx - 0.3, 0.9, cz - 0.3, cx + 0.3, 0.94, cz + 0.3); })) s = { x: cx, z: cz };
+      }
+      if (!s) { const c = freeSpot(r, 200) || { x: r.cx, z: r.cz }; s = { x: c.x, z: c.z, floor: true }; }
+      addPickup('fuse', s.x, s.floor ? 0 : 0.94, s.z, 0.11, 0.19, 0.11, SURF.OBJECTIVE);
+    }
+    countReach();
+    const nonHub = L.rooms.filter((r) => r !== hub);
+    const nCells = diff.levelCells;
+    for (let c = 0; c < nCells; c++) {
+      const r = nonHub[Math.floor(rng() * nonHub.length)], sp = freeSpot(r);
+      if (sp) addPickup('cell', sp.x, 0, sp.z, 0.09, 0.14, 0.09, SURF.OBJECTIVE);
+    }
+    const logRooms = nonHub.slice().sort(() => rng() - 0.5);
+    let logs = 0;
+    for (const r of logRooms) {
+      if (logs >= 6) break;
+      const ds = surfaces.filter((s) => s.room === r.id);
+      if (ds.length && rng() < 0.8) { const s = ds[Math.floor(rng() * ds.length)]; addPickup('log', s.x, s.y, s.z, 0.15, 0.04, 0.1, SURF.INTERACT); logs++; }
+      else { const sp = freeSpot(r); if (sp) { addPickup('log', sp.x, 0, sp.z, 0.15, 0.04, 0.1, SURF.INTERACT); logs++; } }
+    }
+    for (let k = 0; logs < 6 && k < 50; k++) { const sp = freeSpot(nonHub[k % nonHub.length]); if (sp) { addPickup('log', sp.x, 0, sp.z, 0.15, 0.04, 0.1, SURF.INTERACT); logs++; } }
+    // ---- entity spawn: farthest reachable cell from the spawn ----
+    {
+      const dd = this.bfs(L, L.spawnCell);
+      let best = -1, bi = L.spawnCell;
+      for (let i = 0; i < N; i++) if (dd[i] > best && L.kind[i] === KIND.ROOM && !L.navBlock[i]) { best = dd[i]; bi = i; }
+      L.entitySpawn.x = (bi % W) + 0.5; L.entitySpawn.z = ((bi / W) | 0) + 0.5;
+    }
+    this.pack(L);
+    return L;
+  },
+  wingOf(r, hub, off) {
+    let a = Math.atan2(r.cz - hub.cz, r.cx - hub.cx) - off;
+    a = ((a % TAU) + TAU) % TAU;
+    return Math.min(2, Math.floor(a / (TAU / 3)));
+  },
+  // BFS distances over nav-walkable cells (Int32, -1 = unreachable)
+  bfs(L, start, blockedExtra) {
+    const W = L.W, N = W * L.H, d = new Int32Array(N).fill(-1), q = new Int32Array(N);
+    let h = 0, t = 0; d[start] = 0; q[t++] = start;
+    while (h < t) {
+      const c = q[h++], x = c % W;
+      const nb0 = x > 0 ? c - 1 : -1, nb1 = x < W - 1 ? c + 1 : -1, nb2 = c - W, nb3 = c + W;
+      for (const j of [nb0, nb1, nb2, nb3]) {
+        if (j < 0 || j >= N || d[j] >= 0) continue;
+        const k = L.kind[j];
+        if (k === KIND.SOLID || k === KIND.RUBBLE || L.navBlock[j] || (blockedExtra && blockedExtra[j])) continue;
+        d[j] = d[c] + 1; q[t++] = j;
+      }
+    }
+    return d;
+  },
+  // pack props into typed arrays + per-cell CSR index for fast ray/collision queries
+  pack(L) {
+    const P = L.props, n = P.length, W = L.W, N = W * L.H;
+    L.pBox = new Float32Array(n * 6); L.pType = new Uint8Array(n); L.pActive = new Uint8Array(n); L.pSolid = new Uint8Array(n);
+    L.pStamp = new Uint32Array(n);
+    const counts = new Int32Array(N + 1);
+    for (let p = 0; p < n; p++) {
+      const o = P[p], b = p * 6;
+      L.pBox[b] = o.x0; L.pBox[b + 1] = o.y0; L.pBox[b + 2] = o.z0; L.pBox[b + 3] = o.x1; L.pBox[b + 4] = o.y1; L.pBox[b + 5] = o.z1;
+      L.pType[p] = o.type; L.pActive[p] = o.active; L.pSolid[p] = o.solid;
+      for (let z = Math.max(0, Math.floor(o.z0)); z <= Math.min(L.H - 1, Math.floor(o.z1 - 1e-4)); z++)
+        for (let x = Math.max(0, Math.floor(o.x0)); x <= Math.min(W - 1, Math.floor(o.x1 - 1e-4)); x++) counts[z * W + x + 1]++;
+    }
+    for (let i = 0; i < N; i++) counts[i + 1] += counts[i];
+    const fill = counts.slice(0, N), list = new Int32Array(counts[N]);
+    for (let p = 0; p < n; p++) {
+      const o = P[p];
+      for (let z = Math.max(0, Math.floor(o.z0)); z <= Math.min(L.H - 1, Math.floor(o.z1 - 1e-4)); z++)
+        for (let x = Math.max(0, Math.floor(o.x0)); x <= Math.min(W - 1, Math.floor(o.x1 - 1e-4)); x++) list[fill[z * W + x]++] = p;
+    }
+    L.cellStart = counts; L.cellList = list;
+  },
+  setPropActive(L, p, on) { L.props[p].active = on ? 1 : 0; L.pActive[p] = on ? 1 : 0; },
+  // debug geometry: every wall face + prop as one merged mesh (only drawn in F4 view)
+  buildDebugMesh(L) {
+    const pos = [], nor = [], col = [];
+    const quad = (ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, nx, ny, nz, r, g, b) => {
+      pos.push(ax, ay, az, bx, by, bz, cx, cy, cz, ax, ay, az, cx, cy, cz, dx, dy, dz);
+      for (let k = 0; k < 6; k++) { nor.push(nx, ny, nz); col.push(r, g, b); }
+    };
+    const boxG = (x0, y0, z0, x1, y1, z1, r, g, b) => {
+      quad(x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, 0, 0, 1, r, g, b);
+      quad(x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, 0, 0, -1, r, g, b);
+      quad(x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, 1, 0, 0, r, g, b);
+      quad(x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, -1, 0, 0, r, g, b);
+      quad(x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, 0, 1, 0, r, g, b);
+      quad(x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, 0, -1, 0, r, g, b);
+    };
+    const W = L.W, H = L.H;
+    for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
+      const i = z * W + x, k = L.kind[i];
+      if (k !== KIND.SOLID && k !== KIND.RUBBLE) {
+        const c = 0.25 + (L.surf[i] === 1 ? 0.08 : 0);
+        quad(x, 0, z + 1, x + 1, 0, z + 1, x + 1, 0, z, x, 0, z, 0, 1, 0, c, c * 1.1, c * 1.2);
+        continue;
+      }
+      let hmax = 0;
+      for (const j of [i - 1, i + 1, i - W, i + W]) { if (j >= 0 && j < W * H) { const kk = L.kind[j]; if (kk !== KIND.SOLID && kk !== KIND.RUBBLE) hmax = Math.max(hmax, L.ceil[j]); } }
+      if (hmax > 0) { const r = k === KIND.RUBBLE ? 0.6 : 0.45; boxG(x, 0, z, x + 1, hmax, z + 1, r, 0.5, 0.55); }
+    }
+    const tc = { 3: [0.75, 0.75, 0.8], 4: [1, 0.6, 0.1], 5: [0.2, 1, 0.4] };
+    for (let p = 0; p < L.props.length; p++) {
+      const o = L.props[p]; if (!o.active) continue;
+      const c = tc[o.type] || tc[3];
+      boxG(o.x0, o.y0, o.z0, o.x1, o.y1, o.z1, c[0], c[1], c[2]);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    return g;
+  },
+};
+
+// =====================================================================
+// SECTION: Collision  — grid DDA raycast + capsule-vs-AABB sliding
+// =====================================================================
+const HIT = { t: 0, x: 0, y: 0, z: 0, type: -1, prop: -1, nx: 0, ny: 0, nz: 0 };
+const Collision = {
+  stamp: 1,
+  isSolid(L, i) { const k = L.kind[i]; return k === KIND.SOLID || k === KIND.RUBBLE; },
+  // returns surface type hit (or -1); fills HIT
+  castRay(L, ox, oy, oz, dx, dy, dz, maxT) {
+    const W = L.W, H = L.H, kind = L.kind, ceil = L.ceil, pBox = L.pBox, cs = L.cellStart, cl = L.cellList, pa = L.pActive, ps = L.pStamp;
+    let cx = Math.floor(ox), cz = Math.floor(oz);
+    const stepX = dx > 0 ? 1 : -1, stepZ = dz > 0 ? 1 : -1;
+    const adx = Math.abs(dx), adz = Math.abs(dz);
+    const tdx = adx > 1e-9 ? 1 / adx : 1e30, tdz = adz > 1e-9 ? 1 / adz : 1e30;
+    let tmx = adx > 1e-9 ? (dx > 0 ? cx + 1 - ox : ox - cx) * tdx : 1e30;
+    let tmz = adz > 1e-9 ? (dz > 0 ? cz + 1 - oz : oz - cz) * tdz : 1e30;
+    const ix = dx !== 0 ? 1 / dx : 1e30, iy = dy !== 0 ? 1 / dy : 1e30, iz = dz !== 0 ? 1 / dz : 1e30;
+    let t = 0, best = maxT, btype = -1, bprop = -1, nx = 0, ny = 0, nz = 0, lastAxis = -1;
+    if (++this.stamp > 4e9) { this.stamp = 1; ps.fill(0); }
+    const stamp = this.stamp;
+    for (let guard = 0; guard < 300; guard++) {
+      if (cx < 0 || cz < 0 || cx >= W || cz >= H) break;
+      const i = cz * W + cx, k = kind[i];
+      if (k === KIND.SOLID || k === KIND.RUBBLE) {
+        if (t < best) { best = t; btype = SURF.WALL; bprop = -1; nx = lastAxis === 0 ? -stepX : 0; nz = lastAxis === 1 ? -stepZ : 0; ny = 0; }
+        break;
+      }
+      const tExit = tmx < tmz ? tmx : tmz;
+      for (let q = cs[i], qe = cs[i + 1]; q < qe; q++) {
+        const p = cl[q];
+        if (ps[p] === stamp || !pa[p]) continue;
+        ps[p] = stamp;
+        const b = p * 6;
+        let t1 = (pBox[b] - ox) * ix, t2 = (pBox[b + 3] - ox) * ix;
+        let tmin = t1 < t2 ? t1 : t2, tmax = t1 < t2 ? t2 : t1, ax = 0;
+        t1 = (pBox[b + 1] - oy) * iy; t2 = (pBox[b + 4] - oy) * iy;
+        let a = t1 < t2 ? t1 : t2, c = t1 < t2 ? t2 : t1;
+        if (a > tmin) { tmin = a; ax = 1; } if (c < tmax) tmax = c;
+        t1 = (pBox[b + 2] - oz) * iz; t2 = (pBox[b + 5] - oz) * iz;
+        a = t1 < t2 ? t1 : t2; c = t1 < t2 ? t2 : t1;
+        if (a > tmin) { tmin = a; ax = 2; } if (c < tmax) tmax = c;
+        if (tmax >= tmin && tmin > 0 && tmin < best) {
+          best = tmin; btype = L.pType[p]; bprop = p;
+          nx = ax === 0 ? -Math.sign(dx) : 0; ny = ax === 1 ? -Math.sign(dy) : 0; nz = ax === 2 ? -Math.sign(dz) : 0;
+        }
+      }
+      const c = ceil[i];
+      if (dy < -1e-9) { const tf = -oy / dy; if (tf >= t && tf <= tExit && tf < best) { best = tf; btype = SURF.FLOOR; bprop = -1; nx = 0; ny = 1; nz = 0; } }
+      else if (dy > 1e-9) { const tc = (c - oy) / dy; if (tc >= t && tc <= tExit && tc < best) { best = tc; btype = SURF.CEIL; bprop = -1; nx = 0; ny = -1; nz = 0; } }
+      if (best <= tExit) break;
+      if (tmx < tmz) { cx += stepX; t = tmx; tmx += tdx; lastAxis = 0; } else { cz += stepZ; t = tmz; tmz += tdz; lastAxis = 1; }
+      if (t >= best) break;
+      if (cx >= 0 && cz >= 0 && cx < W && cz < H) {
+        const ni = cz * W + cx, nk = kind[ni];
+        if (nk !== KIND.SOLID && nk !== KIND.RUBBLE) {
+          const y = oy + dy * t;
+          if (y > ceil[ni] && y < c + 1e-4) { best = t; btype = SURF.WALL; bprop = -1; nx = lastAxis === 0 ? -stepX : 0; nz = lastAxis === 1 ? -stepZ : 0; ny = 0; break; }
+        }
+      }
+    }
+    HIT.t = best; HIT.type = btype; HIT.prop = bprop; HIT.nx = nx; HIT.ny = ny; HIT.nz = nz;
+    HIT.x = ox + dx * best; HIT.y = oy + dy * best; HIT.z = oz + dz * best;
+    return btype;
+  },
+  // walkable-cell line test (for entity smoothing / hearing occlusion)
+  lineClear(L, x0, z0, x1, z1, nav) {
+    const dx = x1 - x0, dz = z1 - z0, len = Math.sqrt(dx * dx + dz * dz), steps = Math.ceil(len / 0.35);
+    for (let s = 1; s < steps; s++) {
+      const t = s / steps, x = Math.floor(x0 + dx * t), z = Math.floor(z0 + dz * t);
+      if (x < 0 || z < 0 || x >= L.W || z >= L.H) return false;
+      const i = z * L.W + x;
+      if (this.isSolid(L, i) || (nav && L.navBlock[i])) return false;
+    }
+    return true;
+  },
+  pushBox(pos, r, x0, z0, x1, z1) {
+    const qx = pos.x < x0 ? x0 : pos.x > x1 ? x1 : pos.x, qz = pos.z < z0 ? z0 : pos.z > z1 ? z1 : pos.z;
+    const dx = pos.x - qx, dz = pos.z - qz, d2 = dx * dx + dz * dz;
+    if (d2 >= r * r) return;
+    if (d2 > 1e-10) { const d = Math.sqrt(d2), k = (r - d) / d; pos.x += dx * k; pos.z += dz * k; }
+    else {
+      const l = pos.x - x0, rr = x1 - pos.x, t = pos.z - z0, b = z1 - pos.z, m = Math.min(l, rr, t, b);
+      if (m === l) pos.x = x0 - r; else if (m === rr) pos.x = x1 + r; else if (m === t) pos.z = z0 - r; else pos.z = z1 + r;
+    }
+  },
+  resolve(L, pos, r, h) {
+    const W = L.W, H = L.H, pBox = L.pBox;
+    for (let it = 0; it < 3; it++) {
+      const x0 = Math.floor(pos.x - r - 0.5), x1 = Math.floor(pos.x + r + 0.5), z0 = Math.floor(pos.z - r - 0.5), z1 = Math.floor(pos.z + r + 0.5);
+      for (let cz = z0; cz <= z1; cz++) for (let cx = x0; cx <= x1; cx++) {
+        if (cx < 0 || cz < 0 || cx >= W || cz >= H) { this.pushBox(pos, r, cx, cz, cx + 1, cz + 1); continue; }
+        const i = cz * W + cx;
+        if (this.isSolid(L, i) || L.ceil[i] < h + 0.08) { this.pushBox(pos, r, cx, cz, cx + 1, cz + 1); continue; }
+        for (let q = L.cellStart[i], qe = L.cellStart[i + 1]; q < qe; q++) {
+          const p = L.cellList[q];
+          if (!L.pActive[p] || !L.pSolid[p]) continue;
+          const b = p * 6;
+          if (pBox[b + 4] < 0.26 || pBox[b + 1] > h) continue;
+          this.pushBox(pos, r, pBox[b], pBox[b + 2], pBox[b + 3], pBox[b + 5]);
+        }
+      }
+    }
+  },
+  headroom(L, x, z, r) {
+    let m = 99;
+    for (let cz = Math.floor(z - r); cz <= Math.floor(z + r); cz++) for (let cx = Math.floor(x - r); cx <= Math.floor(x + r); cx++) {
+      if (cx < 0 || cz < 0 || cx >= L.W || cz >= L.H) continue;
+      const i = cz * L.W + cx; if (!this.isSolid(L, i)) m = Math.min(m, L.ceil[i]);
+    }
+    return m;
+  },
+};
+
+// =====================================================================
+// SECTION: Lidar  — pooled 400k point ring buffer + sensor shader
+// =====================================================================
+const LIDAR_VS = /* glsl */`
+attribute vec3 aInfo;
+uniform float uTime, uScale, uSize, uMinPx, uMaxPx, uJitter, uGlitch, uBlackout, uFar, uPulseSpeed, uPulseLife;
+uniform vec4 uLife;
+uniform vec4 uPulse[4];
+varying vec3 vColor;
+varying float vAlpha;
+float h1(float n){ return fract(sin(n) * 43758.5453123); }
+void main(){
+  float type = floor(aInfo.y);
+  float rnd = fract(aInfo.y);
+  float age = uTime - aInfo.x;
+  float life = type < 5.5 ? uLife.x : (type < 6.5 ? uLife.y : (type < 7.5 ? uLife.z : uLife.w));
+  if (age < 0.0 || age > life) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vColor = vec3(0.0); vAlpha = 0.0; return; }
+  float jt = floor(uTime * 24.0);
+  vec3 j = vec3(h1(rnd * 91.7 + jt), h1(rnd * 37.3 + jt * 1.31), h1(rnd * 13.1 + jt * 0.73)) - 0.5;
+  vec3 p = position + j * uJitter * (1.0 + uGlitch * 9.0);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  float dist = max(-mv.z, 0.05);
+  gl_Position = projectionMatrix * mv;
+  vec3 base;
+  if (type < 0.5) base = vec3(0.70, 0.93, 1.00);
+  else if (type < 1.5) base = vec3(0.52, 0.86, 0.96);
+  else if (type < 2.5) base = vec3(0.42, 0.68, 0.92);
+  else if (type < 3.5) base = vec3(0.86, 0.98, 1.00);
+  else if (type < 4.5) base = vec3(1.00, 0.60, 0.10);
+  else if (type < 5.5) base = vec3(0.22, 1.00, 0.42);
+  else if (type < 6.5) base = vec3(1.00, 0.04, 0.03);
+  else if (type < 7.5) base = vec3(0.95, 0.05, 0.04);
+  else base = vec3(0.70, 0.92, 1.00);
+  bool hot = type > 3.5;
+  float lifeN = age / life;
+  float flash = exp(-age * 7.0);
+  float fade = 1.0 - smoothstep(0.12, 1.0, lifeN) * 0.82;
+  float remain = life - age;
+  float flick = 1.0;
+  if (remain < 1.0) flick = (h1(rnd * 57.0 + floor(uTime * 19.0)) > 0.45 ? 1.0 : 0.12) * remain;
+  float ring = 0.0;
+  for (int i = 0; i < 4; i++) {
+    float pt = uTime - uPulse[i].w;
+    if (pt > 0.0 && pt < uPulseLife) {
+      float r = pt * uPulseSpeed;
+      float d = distance(position, uPulse[i].xyz);
+      ring += exp(-abs(d - r) * 3.5) * (1.0 - pt / uPulseLife);
+    }
+  }
+  float dd = clamp(1.0 - dist / uFar, 0.16, 1.0);
+  vec3 col = base * (hot ? max(dd, 0.6) : dd * aInfo.z);
+  if (!hot) col = mix(col, col * vec3(0.45, 0.68, 1.0), smoothstep(4.0, 28.0, dist)) * 1.15;
+  vec3 cn = vec3(h1(rnd * 3.1 + jt), h1(rnd * 5.7 + jt), h1(rnd * 7.9 + jt));
+  col *= 0.86 + 0.28 * cn;
+  col += vec3(0.85, 1.0, 1.0) * flash * 0.9 + base * ring * 1.3;
+  float bo = 1.0 - uBlackout * (0.75 + 0.25 * h1(rnd * 11.0 + jt));
+  vAlpha = fade * flick * bo * (hot ? 1.25 : 1.0);
+  vColor = col;
+  float px = uSize * uScale / dist;
+  px *= (hot ? 1.35 : 1.0) * (1.0 + flash * 0.7 + ring * 0.5);
+  gl_PointSize = clamp(px, uMinPx, uMaxPx);
+}`;
+const LIDAR_FS = /* glsl */`
+varying vec3 vColor;
+varying float vAlpha;
+void main(){
+  vec2 c = gl_PointCoord - 0.5;
+  float d = dot(c, c);
+  if (d > 0.25) discard;
+  float a = smoothstep(0.25, 0.02, d);
+  gl_FragColor = vec4(vColor * a * vAlpha, 1.0);
+}`;
+
+const Lidar = {
+  init(scene) {
+    const C = Config.lidar, M = C.maxPoints;
+    this.M = M;
+    this.pos = new Float32Array(M * 3);
+    this.info = new Float32Array(M * 3);
+    for (let i = 0; i < M; i++) this.info[i * 3] = -1e6;
+    const g = new THREE.BufferGeometry();
+    this.posAttr = new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage);
+    this.infoAttr = new THREE.BufferAttribute(this.info, 3).setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('position', this.posAttr);
+    g.setAttribute('aInfo', this.infoAttr);
+    g.setDrawRange(0, 0);
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+    this.geo = g;
+    const pulses = []; for (let i = 0; i < 4; i++) pulses.push(new THREE.Vector4(0, 0, 0, -100));
+    this.mat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 }, uScale: { value: 700 }, uSize: { value: C.pointWorldSize },
+        uMinPx: { value: C.pointMinPx }, uMaxPx: { value: C.pointMaxPx }, uJitter: { value: C.jitter },
+        uGlitch: { value: 0 }, uBlackout: { value: 0 }, uFar: { value: C.farDim },
+        uPulseSpeed: { value: C.pulseSpeed }, uPulseLife: { value: C.pulseLife },
+        uLife: { value: new THREE.Vector4(C.lifeWorld, C.lifeEntity, C.lifeGhostRed, C.lifeGhostCyan) },
+        uPulse: { value: pulses },
+      },
+      vertexShader: LIDAR_VS, fragmentShader: LIDAR_FS,
+      transparent: true, depthTest: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    this.points = new THREE.Points(g, this.mat);
+    this.points.frustumCulled = false;
+    scene.add(this.points);
+    this.head = 0; this.maxUsed = 0; this.frameStart = 0; this.frameCount = 0; this.total = 0;
+    this.rp = [{ start: 0, count: 0 }, { start: 0, count: 0 }];
+    this.ri = [{ start: 0, count: 0 }, { start: 0, count: 0 }];
+    this.pulseIdx = 0;
+    this.buckets = new Int32Array(12); this.bucketT = 0; this.bucketI = 0;
+  },
+  clear() {
+    for (let i = 0; i < this.M; i++) this.info[i * 3] = -1e6;
+    this.posAttr.updateRanges.length = 0; this.infoAttr.updateRanges.length = 0;
+    this.posAttr.needsUpdate = true; this.infoAttr.needsUpdate = true;
+    this.head = 0; this.maxUsed = 0; this.frameStart = 0; this.frameCount = 0; this.total = 0;
+    this.geo.setDrawRange(0, 0);
+    for (const p of this.mat.uniforms.uPulse.value) p.w = -100;
+    this.buckets.fill(0);
+  },
+  add(x, y, z, type, time, inten) {
+    const i = this.head, p = i * 3;
+    this.pos[p] = x; this.pos[p + 1] = y; this.pos[p + 2] = z;
+    this.info[p] = time; this.info[p + 1] = type + Math.random() * 0.998; this.info[p + 2] = inten === undefined ? 1 : inten;
+    this.head = i + 1 === this.M ? 0 : i + 1;
+    if (i + 1 > this.maxUsed) this.maxUsed = i + 1;
+    this.frameCount++;
+  },
+  flush(dt) {
+    this.bucketT += dt;
+    if (this.bucketT >= 1) { this.bucketT -= 1; this.bucketI = (this.bucketI + 1) % this.buckets.length; this.buckets[this.bucketI] = 0; }
+    const c = Math.min(this.frameCount, this.M);
+    this.buckets[this.bucketI] += c;
+    if (c === 0) return;
+    this.total += c;
+    const s = this.frameStart, M = this.M;
+    const pa = this.posAttr, ia = this.infoAttr;
+    if (pa.updateRanges.length || ia.updateRanges.length) {
+      // a previous range was never uploaded (frame skipped) — fall back to one full upload
+      pa.updateRanges.length = 0; ia.updateRanges.length = 0;
+    } else if (s + c <= M) {
+      this.rp[0].start = s * 3; this.rp[0].count = c * 3; pa.updateRanges.push(this.rp[0]);
+      this.ri[0].start = s * 3; this.ri[0].count = c * 3; ia.updateRanges.push(this.ri[0]);
+    } else {
+      const a = M - s, b = c - a;
+      this.rp[0].start = s * 3; this.rp[0].count = a * 3; this.rp[1].start = 0; this.rp[1].count = b * 3; pa.updateRanges.push(this.rp[0], this.rp[1]);
+      this.ri[0].start = s * 3; this.ri[0].count = a * 3; this.ri[1].start = 0; this.ri[1].count = b * 3; ia.updateRanges.push(this.ri[0], this.ri[1]);
+    }
+    pa.needsUpdate = true; ia.needsUpdate = true;
+    this.geo.setDrawRange(0, this.maxUsed);
+    this.frameStart = this.head; this.frameCount = 0;
+  },
+  liveEstimate() {
+    const n = Math.ceil(Config.lidar.lifeWorld); let s = 0;
+    for (let k = 0; k < n; k++) s += this.buckets[(this.bucketI - k + this.buckets.length) % this.buckets.length];
+    return Math.min(s, this.M);
+  },
+  pulse(x, y, z, time) {
+    this.mat.uniforms.uPulse.value[this.pulseIdx].set(x, y, z, time);
+    this.pulseIdx = (this.pulseIdx + 1) % 4;
+  },
+  // cast one sensor ray and deposit point(s). densAng = angular spacing (rad) for floor densify
+  fire(L, ox, oy, oz, dx, dy, dz, time, densAng, densN) {
+    let type = Collision.castRay(L, ox, oy, oz, dx, dy, dz, Config.lidar.maxRange);
+    let t = HIT.t;
+    const et = Entity.raycast(ox, oy, oz, dx, dy, dz, type < 0 ? Config.lidar.maxRange : t);
+    if (et > 0) {
+      type = SURF.ENTITY; t = et; HIT.x = ox + dx * t; HIT.y = oy + dy * t; HIT.z = oz + dz * t; HIT.nx = -dx; HIT.ny = -dy; HIT.nz = -dz; HIT.prop = -1;
+      Scanner.entityHit = true;
+    }
+    if (type < 0) return -1;
+    if (t > 26 && Math.random() < (t - 26) / 22) return type; // long-range dropout
+    // return intensity falls off at grazing incidence (real lidar behaviour) -> floors vs walls read apart
+    const inc = Math.abs(HIT.nx * dx + HIT.ny * dy + HIT.nz * dz);
+    const inten = 0.4 + 0.6 * Math.sqrt(inc);
+    this.add(HIT.x + HIT.nx * 0.01, HIT.y + HIT.ny * 0.01, HIT.z + HIT.nz * 0.01, type, time, inten);
+    if (HIT.prop >= 0 && (type === SURF.OBJECTIVE || type === SURF.INTERACT)) Objectives.noteSeen(HIT.prop, time);
+    if (densN > 0 && (type === SURF.FLOOR || type === SURF.CEIL)) {
+      let tx = -dz, tz = dx; const tl = Math.sqrt(tx * tx + tz * tz) || 1; tx /= tl; tz /= tl;
+      const sp = t * densAng, y = HIT.y, hx = HIT.x, hz = HIT.z;
+      for (let k = 1; k <= densN; k++) {
+        const o = (k / (densN + 1) - 0.5) * sp * 1.6;
+        this.add(hx + tx * o, y, hz + tz * o, type, time, inten);
+      }
+      // fill along depth on grazing floors so rows read as surfaces
+      const ady = Math.abs(dy);
+      if (ady > 0.05) {
+        let fx = dx, fz = dz; const fl = Math.sqrt(fx * fx + fz * fz) || 1; fx /= fl; fz /= fl;
+        const step = Math.min(0.22, (sp / ady) * 0.5);
+        this.add(hx - fx * step, y, hz - fz * step, type, time, inten);
+      }
+    }
+    return type;
+  },
+};
+
+// =====================================================================
+// SECTION: Scanner  — scan patterns, battery, recalibration, device model
+// =====================================================================
+const _f = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
+function hash3(a, b, c) { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); }
+const Scanner = {
+  reset(diff) {
+    this.charge = 100; this.spares = diff.startSpares; this.cooldown = 0;
+    this.burstActive = false; this.burstFired = 0; this.burstT = 0;
+    this.sweeping = false; this.sweepT = 0; this.sweepNoiseT = 0; this.sweepPulseT = 0;
+    this.recal = false; this.recalT = 0; this.blackoutT = 0;
+    this.handMask = false; this.silArmed = false; this.entityHit = false; this.entityNotified = false;
+    this.lastScan = -99; this.scanId = 0; this.kick = 0; this.sweepSway = 0; this.flashT = 0;
+  },
+  canScan() { return !this.recal && this.blackoutT <= 0 && Game.state === 'playing'; },
+  tryFocus(time) {
+    if (!this.canScan()) { if (this.recal || this.blackoutT > 0) AudioSys.emptyClick(); return; }
+    if (this.cooldown > 0 || this.burstActive || this.sweeping) return;
+    if (this.charge <= 0) { AudioSys.emptyClick(); HUD.toast('CELL DEPLETED — [R] RECALIBRATE', true, 1.6); return; }
+    this.charge = Math.max(0, this.charge - Config.battery.focusCost);
+    this.burstActive = true; this.burstFired = 0; this.burstT = 0; this.scanId++;
+    this.entityHit = false; this.entityNotified = false;
+    this.cooldown = Config.lidar.focusCooldown;
+    this.lastScan = time; this.kick = 1; this.flashT = 0.15;
+    AudioSys.scanChirp();
+    Lidar.pulse(Game.cam.position.x, Game.cam.position.y, Game.cam.position.z, time);
+    Game.emitNoise(Config.noise.focus, 0.55, 'scan');
+    if (this.silArmed) Director.trySilhouette(time);
+  },
+  startRecal() {
+    if (this.recal || Game.state !== 'playing') return;
+    if (this.charge >= 100) { HUD.toast('CELL FULL', false, 1); return; }
+    if (this.spares <= 0 && this.charge >= Config.battery.emergencyCharge) { HUD.toast('NO SPARE CELLS', true, 1.4); AudioSys.emptyClick(); return; }
+    this.recal = true; this.recalT = 0;
+    if (this.sweeping) { this.sweeping = false; AudioSys.sweepStop(); }
+    this.burstActive = false;
+    AudioSys.recal(Config.battery.recalTime);
+    Game.emitNoise(Config.noise.recal, 0.3, 'recal');
+  },
+  blackout(sec) {
+    this.blackoutT = Math.max(this.blackoutT, sec);
+    if (this.sweeping) { this.sweeping = false; AudioSys.sweepStop(); }
+    this.burstActive = false;
+    AudioSys.glitch(sec * 0.4); AudioSys.staticBurst(0.12, sec);
+  },
+  update(dt, time, L) {
+    const C = Config.lidar, cam = Game.cam;
+    this.cooldown -= dt; this.kick *= Math.exp(-dt * 10); this.flashT -= dt;
+    if (this.blackoutT > 0) this.blackoutT -= dt;
+    if (this.recal) {
+      this.recalT += dt;
+      if (this.recalT >= Config.battery.recalTime) {
+        this.recal = false;
+        if (this.spares > 0) { this.spares--; this.charge = 100; HUD.toast('CELL LOADED', false, 1.2); }
+        else { this.charge = Math.max(this.charge, Config.battery.emergencyCharge); HUD.toast('EMERGENCY CHARGE ' + Config.battery.emergencyCharge + '%', true, 1.6); }
+      }
+    }
+    _f.set(0, 0, -1).applyQuaternion(cam.quaternion);
+    _r.set(1, 0, 0).applyQuaternion(cam.quaternion);
+    _u.set(0, 1, 0).applyQuaternion(cam.quaternion);
+    const ox = cam.position.x, oy = cam.position.y, oz = cam.position.z;
+    // ---- focused burst: horizontal raster, boustrophedon ----
+    if (this.burstActive) {
+      this.burstT += dt;
+      const rows = C.focusRows, cols = C.focusCols, total = rows * cols;
+      const target = Math.min(total, Math.floor((total * this.burstT) / C.focusDuration));
+      const th = Math.tan((C.focusCone * 0.5) * DEG), dAng = (C.focusCone * DEG) / cols;
+      for (; this.burstFired < target; this.burstFired++) {
+        const i = this.burstFired, row = (i / cols) | 0;
+        let col = i % cols; if (row & 1) col = cols - 1 - col;
+        if (Math.random() < C.dropout) continue;
+        if (hash3(row >> 2, (col / 5) | 0, this.scanId) < C.clusterDropout) continue;
+        const u = ((col + Math.random() * 0.8 - 0.4) / (cols - 1)) * 2 - 1;
+        const v = 1 - ((row + Math.random() * 0.8 - 0.4) / (rows - 1)) * 2;
+        if (u * u + v * v > 1.55) continue; // rounded sensor frame
+        if (this.handMask && Director.handHole(u, v)) continue;
+        const a = u * th, b = v * th * 0.85;
+        let dx = _f.x + _r.x * a + _u.x * b, dy = _f.y + _r.y * a + _u.y * b, dz = _f.z + _r.z * a + _u.z * b;
+        const l = 1 / Math.sqrt(dx * dx + dy * dy + dz * dz); dx *= l; dy *= l; dz *= l;
+        Lidar.fire(L, ox, oy, oz, dx, dy, dz, time, dAng, C.densify);
+      }
+      if (this.burstFired >= total) { this.burstActive = false; this.handMask = false; }
+    }
+    // ---- wide sweep (hold RMB) ----
+    const want = Input.rmb && this.canScan() && !this.burstActive;
+    if (want && this.charge > 0) {
+      if (!this.sweeping) { this.sweeping = true; this.sweepNoiseT = 0; this.sweepPulseT = 0; AudioSys.sweepStart(); this.lastScan = time; if (this.silArmed) Director.trySilhouette(time); }
+      this.sweepT += dt;
+      const ph = (this.sweepT / C.sweepPeriod) % 2, s = ph < 1 ? ph : 2 - ph;
+      this.sweepSway = s * 2 - 1;
+      const center = (s * 2 - 1) * C.sweepArc * 0.5 * DEG;
+      if (this.prevCenter === undefined || Math.abs(center - this.prevCenter) > 0.3) this.prevCenter = center;
+      // spinning-lidar pattern: fixed elevation channels, columns interpolated along the sweep line
+      const n = Math.min(700, Math.round(C.sweepRaysPerSec * dt)), ch = C.sweepChannels;
+      const cols = Math.max(1, Math.round(n / ch)), pass = Math.floor(this.sweepT / C.sweepPeriod);
+      const chOff = (pass % 2) * 0.5, dAng = (C.sweepArc * DEG) / ((C.sweepRaysPerSec * C.sweepPeriod) / ch);
+      const vSpan = C.sweepVertUp + C.sweepVertDown;
+      for (let c = 0; c < cols; c++) {
+        const hA = lerp(this.prevCenter, center, (c + Math.random()) / cols) + (Math.random() < 0.15 ? (Math.random() - 0.5) * 8 * DEG : 0);
+        const a = Math.tan(hA);
+        for (let k = 0; k < ch; k++) {
+          if (Math.random() < C.sweepDropout) continue;
+          const edge = (k === 0 || k === ch - 1) && Math.random() < 0.5 ? (Math.random() - 0.5) * 6 : 0;
+          const vA = (-C.sweepVertDown + ((k + chOff + 0.5) / ch) * vSpan + (Math.random() - 0.5) * C.sweepJitter + edge) * DEG;
+          const b = Math.tan(vA);
+          let dx = _f.x + _r.x * a + _u.x * b, dy = _f.y + _r.y * a + _u.y * b, dz = _f.z + _r.z * a + _u.z * b;
+          const l = 1 / Math.sqrt(dx * dx + dy * dy + dz * dz); dx *= l; dy *= l; dz *= l;
+          Lidar.fire(L, ox, oy, oz, dx, dy, dz, time, dAng, 1);
+        }
+      }
+      this.prevCenter = center;
+      this.charge -= Config.battery.sweepDrainPerSec * dt;
+      this.lastScan = time;
+      if ((this.sweepNoiseT -= dt) <= 0) { this.sweepNoiseT = 0.3; Game.emitNoise(Config.noise.sweep, 0.9, 'loud'); }
+      if ((this.sweepPulseT -= dt) <= 0) { this.sweepPulseT = 0.45; Lidar.pulse(ox, oy, oz, time); }
+      AudioSys.sweepUpdate(s);
+      if (this.charge <= 0) { this.charge = 0; this.sweeping = false; AudioSys.sweepStop(); AudioSys.emptyClick(); HUD.toast('CELL DEPLETED — [R] RECALIBRATE', true, 1.6); }
+    } else if (this.sweeping) { this.sweeping = false; AudioSys.sweepStop(); }
+    else this.sweepSway *= Math.exp(-dt * 5);
+    if (this.entityHit && !this.entityNotified) { this.entityNotified = true; Entity.onScanned(); }
+    if (!this.burstActive) this.entityHit = this.entityHit && this.sweeping;
+    if (!this.burstActive && !this.sweeping) this.entityNotified = false;
+  },
+
+  // ---------------- device model (HUD scene) ----------------
+  buildDevice(hudScene) {
+    const grp = new THREE.Group();
+    const body = new THREE.MeshLambertMaterial({ color: 0x1c2328 });
+    const dark = new THREE.MeshLambertMaterial({ color: 0x0e1215 });
+    const parts = [], darkParts = [];
+    const B = (w, h, d, x, y, z, rx, list) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); g.translate(x, y, z); (list || parts).push(g); return g; };
+    B(0.11, 0.075, 0.30, 0, 0, 0);
+    B(0.04, 0.016, 0.22, 0, 0.045, -0.02);
+    B(0.13, 0.1, 0.07, 0, 0.004, -0.17);
+    B(0.1, 0.07, 0.012, 0, 0.062, 0.1, -0.95);
+    for (let k = 0; k < 5; k++) B(0.012, 0.05, 0.016, 0.062, 0, -0.07 + k * 0.032);
+    B(0.045, 0.13, 0.06, 0, -0.095, 0.085, 0.25, darkParts);
+    B(0.03, 0.022, 0.08, 0, -0.045, -0.06, 0, darkParts);
+    const bodyGeo = mergeGeos(parts), darkGeo = mergeGeos(darkParts);
+    grp.add(new THREE.Mesh(bodyGeo, body));
+    grp.add(new THREE.Mesh(darkGeo, dark));
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mergeGeos([bodyGeo, darkGeo]), 20), new THREE.LineBasicMaterial({ color: 0x3f7684, transparent: true, opacity: 0.7 }));
+    grp.add(edges);
+    // lens
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.008, 18).rotateX(Math.PI / 2).translate(0, 0.004, -0.206), new THREE.MeshBasicMaterial({ color: 0x5fdcef }));
+    const lensRing = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.006, 18).rotateX(Math.PI / 2).translate(0, 0.004, -0.204), dark);
+    grp.add(lensRing, lens);
+    this.lensMat = lens.material;
+    // battery cell (slides out during recalibration)
+    this.cellMesh = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.045, 0.09), new THREE.MeshLambertMaterial({ color: 0x4a3414, emissive: 0x1a0d00 }));
+    this.cellMesh.position.set(-0.066, -0.004, 0.03);
+    grp.add(this.cellMesh);
+    // status screen (procedural canvas texture)
+    this.screenCanvas = document.createElement('canvas'); this.screenCanvas.width = 256; this.screenCanvas.height = 168;
+    this.screenCtx = this.screenCanvas.getContext('2d');
+    this.screenTex = new THREE.CanvasTexture(this.screenCanvas);
+    this.screenTex.colorSpace = THREE.SRGBColorSpace;
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.088, 0.058), new THREE.MeshBasicMaterial({ map: this.screenTex }));
+    scr.rotation.x = -0.95;
+    const nrm = new THREE.Vector3(0, Math.sin(0.95), Math.cos(0.95));
+    scr.position.set(0, 0.062, 0.1).addScaledVector(nrm, 0.0068);
+    grp.add(scr);
+    // LED
+    this.ledMat = new THREE.MeshBasicMaterial({ color: 0x33ff77 });
+    const led = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.006, 0.009), this.ledMat); led.position.set(0.04, 0.041, 0.135); grp.add(led);
+    grp.scale.setScalar(0.62);
+    grp.position.set(0.17, -0.15, -0.42);
+    grp.rotation.set(0.06, 0.12, 0);
+    hudScene.add(grp);
+    this.device = grp;
+    // left hand (reach animation)
+    const hp = [];
+    const H = (w, h, d, x, y, z, rx) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); g.translate(x, y, z); hp.push(g); };
+    H(0.085, 0.028, 0.1, 0, 0, 0);
+    for (let k = 0; k < 4; k++) { H(0.017, 0.017, 0.05, -0.03 + k * 0.02, 0, -0.072, 0); H(0.016, 0.016, 0.04, -0.03 + k * 0.02, -0.006, -0.11, 0.35); }
+    H(0.018, 0.018, 0.05, 0.05, -0.006, -0.02, 0);
+    H(0.07, 0.05, 0.12, 0, -0.005, 0.1);
+    const handGeo = mergeGeos(hp);
+    const hand = new THREE.Group();
+    hand.add(new THREE.Mesh(handGeo, new THREE.MeshLambertMaterial({ color: 0x171c1f })));
+    hand.add(new THREE.LineSegments(new THREE.EdgesGeometry(handGeo, 20), new THREE.LineBasicMaterial({ color: 0x3a6a76, transparent: true, opacity: 0.6 })));
+    hand.visible = false;
+    hudScene.add(hand);
+    this.hand = hand;
+    this.screenT = 0; this.reachT = 1;
+    hudScene.add(new THREE.AmbientLight(0x6688aa, 1.1));
+    const pl = new THREE.PointLight(0x9feaff, 0.5, 0.6, 2); pl.position.set(0.18, -0.08, -0.32); hudScene.add(pl);
+    this.screenLight = pl;
+    const dl = new THREE.DirectionalLight(0x9fc8ff, 0.5); dl.position.set(-1, 2, 1); hudScene.add(dl);
+  },
+  reach() { this.reachT = 0; },
+  animate(dt, time, P) {
+    if (!this.device) return;
+    const d = this.device;
+    const bobX = Math.cos(P.bobPh) * P.bobAmp * 0.5, bobY = -Math.abs(Math.sin(P.bobPh)) * P.bobAmp * 0.6;
+    let rx = 0.1 + this.kick * 0.12, ry = 0.1 + this.sweepSway * 0.18, rz = 0, px = 0.165 + bobX * 0.6, py = -0.145 + bobY * 0.6 - this.kick * 0.01, pz = -0.42 + this.kick * 0.025;
+    py += Math.sin(time * 1.3) * 0.003; px += Math.sin(time * 0.7) * 0.002;
+    if (P.sprinting) { py -= 0.03; rx -= 0.15; }
+    // recalibration: tilt device, slide the cell out and back
+    let cellOut = 0;
+    if (this.recal) {
+      const k = this.recalT / Config.battery.recalTime, e = Math.sin(Math.min(1, k) * Math.PI);
+      rz += e * 0.6; rx += e * 0.25; py += e * 0.03; px -= e * 0.05;
+      cellOut = k < 0.3 ? k / 0.3 : k > 0.75 ? Math.max(0, 1 - (k - 0.75) / 0.2) : 1;
+    }
+    this.cellMesh.position.set(-0.066 - cellOut * 0.06, -0.004 - cellOut * 0.02, 0.03);
+    d.position.set(px, py, pz);
+    d.rotation.set(rx, ry, rz);
+    // LED + lens
+    const low = this.charge <= Config.battery.lowThreshold;
+    const blink = low ? (Math.sin(time * 9) > 0 ? 1 : 0.15) : 1;
+    if (this.recal) this.ledMat.color.setRGB(1, 0.6 * (Math.sin(time * 14) > 0 ? 1 : 0.2), 0.1);
+    else if (low) this.ledMat.color.setRGB(blink, 0.04, 0.03);
+    else this.ledMat.color.setRGB(0.2, 1, 0.45);
+    const lensK = this.flashT > 0 ? 1 : this.sweeping ? 0.85 : 0.35;
+    this.lensMat.color.setRGB(0.37 * lensK + 0.05, 0.86 * lensK + 0.05, 0.94 * lensK + 0.06);
+    this.screenLight.intensity = 0.35 + (this.flashT > 0 ? 0.6 : 0) + (this.sweeping ? 0.3 : 0);
+    // hand reach
+    if (this.reachT < 1) {
+      this.reachT = Math.min(1, this.reachT + dt / 0.55);
+      const k = this.reachT, e = Math.sin(k * Math.PI);
+      this.hand.visible = true;
+      this.hand.position.set(-0.22 + e * 0.14, -0.32 + e * 0.17, -0.5 - e * 0.08);
+      this.hand.rotation.set(-0.2 + e * 0.3, 0.3 - e * 0.25, -0.2);
+      if (k >= 1) this.hand.visible = false;
+    }
+    // screen @ ~8 Hz
+    this.screenT -= dt;
+    if (this.screenT <= 0) { this.screenT = 0.12; this.drawScreen(time, P); }
+  },
+  drawScreen(time, P) {
+    const c = this.screenCtx, w = 256, h = 168;
+    c.fillStyle = '#020a0c'; c.fillRect(0, 0, w, h);
+    const glitch = this.blackoutT > 0;
+    c.font = '15px monospace'; c.fillStyle = '#7ff3ff';
+    if (glitch) {
+      for (let k = 0; k < 40; k++) { c.fillStyle = Math.random() < 0.5 ? '#123' : '#7ff3ff'; c.fillRect(Math.random() * w, Math.random() * h, Math.random() * 80, 2 + Math.random() * 6); }
+      c.fillStyle = '#ff6a5a'; c.fillText('SIGNAL FAULT', 60, 90); this.screenTex.needsUpdate = true; return;
+    }
+    c.fillText('HALCYON LDR-3', 10, 22);
+    c.fillStyle = 'rgba(127,243,255,0.35)'; c.fillRect(10, 30, 236, 1);
+    const low = this.charge <= Config.battery.lowThreshold;
+    c.fillStyle = low ? '#ff5a4a' : '#7ff3ff';
+    c.fillText('CELL ' + String(Math.round(this.charge)).padStart(3, ' ') + '%', 10, 54);
+    c.strokeStyle = c.fillStyle; c.strokeRect(130, 42, 110, 14); c.fillRect(132, 44, 106 * clamp(this.charge / 100, 0, 1), 10);
+    c.fillStyle = '#ffb04a'; c.fillText('SPARE x' + this.spares, 10, 78);
+    c.fillStyle = '#7ff3ff';
+    const mode = this.recal ? 'RECAL ' + Math.floor((this.recalT / Config.battery.recalTime) * 100) + '%' : this.sweeping ? 'SWEEP' : this.burstActive ? 'SCAN' : this.cooldown > 0 ? 'COOL' : 'READY';
+    c.fillText('MODE ' + mode, 130, 78);
+    // waveform: own emission level
+    c.strokeStyle = 'rgba(127,243,255,0.8)'; c.beginPath();
+    for (let x = 0; x < 236; x += 4) {
+      const a = P.noise * 22 + 2, y = 120 + Math.sin(x * 0.12 + time * 9) * a * Math.sin(x * 0.02 + time) + (Math.random() - 0.5) * a * 0.5;
+      if (x === 0) c.moveTo(10 + x, y); else c.lineTo(10 + x, y);
+    }
+    c.stroke();
+    c.fillStyle = 'rgba(127,243,255,0.5)'; c.font = '12px monospace';
+    c.fillText('RNG ' + Config.lidar.maxRange + 'm  T+' + Game.fmtTime(Game.time), 10, 158);
+    this.screenTex.needsUpdate = true;
+  },
+};
+function mergeGeos(list) {
+  let n = 0;
+  const geos = list.map((g) => (g.index ? g.toNonIndexed() : g));
+  for (const g of geos) n += g.attributes.position.count;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3);
+  let o = 0;
+  for (const g of geos) {
+    pos.set(g.attributes.position.array, o * 3);
+    if (g.attributes.normal) nor.set(g.attributes.normal.array, o * 3);
+    o += g.attributes.position.count;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  return out;
+}
+
+// =====================================================================
+// SECTION: Entity  — procedural wrong-humanoid, A* nav, sound-hunting FSM
+// =====================================================================
+// joints: 0 pelvis 1 chest 2 neck 3 headTop 4 snout | 5-8 L shoulder/elbow/wrist/claw | 9-12 R | 13-16 L hip/knee/ankle/toe | 17-20 R
+const BONES = [
+  [0, 1, 0.17, 0.2, 9], [1, 2, 0.13, 0.07, 3], [2, 3, 0.085, 0.13, 6], [3, 4, 0.12, 0.05, 4],
+  [1, 5, 0.09, 0.07, 4], [5, 6, 0.065, 0.05, 9], [6, 7, 0.05, 0.038, 9], [7, 8, 0.034, 0.012, 6],
+  [1, 9, 0.09, 0.07, 4], [9, 10, 0.065, 0.05, 9], [10, 11, 0.05, 0.038, 9], [11, 12, 0.034, 0.012, 6],
+  [0, 13, 0.11, 0.08, 2], [13, 14, 0.08, 0.06, 9], [14, 15, 0.056, 0.04, 9], [15, 16, 0.04, 0.022, 3],
+  [0, 17, 0.11, 0.08, 2], [17, 18, 0.08, 0.06, 9], [18, 19, 0.056, 0.04, 9], [19, 20, 0.04, 0.022, 3],
+];
+let BONE_SPHERES = 0; for (const b of BONES) BONE_SPHERES += b[4] + 1;
+const Entity = {
+  J: new Float32Array(21 * 3), FJ: new Float32Array(21 * 3), S: new Float32Array(BONE_SPHERES * 4), tw: new Float32Array(21 * 3),
+  path: new Int32Array(2048), pathTmp: new Int32Array(2048),
+  reset(L, diff) {
+    this.L = L; const N = L.W * L.H;
+    if (!this.gS || this.gS.length !== N) {
+      this.gS = new Float32Array(N); this.par = new Int32Array(N); this.closed = new Uint32Array(N); this.openS = new Uint32Array(N);
+      this.heapN = new Int32Array(N * 4); this.heapF = new Float32Array(N * 4);
+    }
+    this.closed.fill(0); this.openS.fill(0); this.stamp = 0;
+    this.x = L.entitySpawn.x; this.z = L.entitySpawn.z; this.yaw = 0;
+    this.state = 'PATROL'; this.stateT = 0; this.pathLen = 0; this.pathIdx = 0; this.hasDest = false; this.destX = this.x; this.destZ = this.z;
+    this.repathT = 0; this.smoothT = 0; this.huntT = 0; this.searching = false; this.searchT = 0; this.nextSearch = 0; this.listenT = 0;
+    this.invX = this.x; this.invZ = this.z; this.lastX = this.x; this.lastZ = this.z;
+    this.suspicion = 0; this.grace = true; this.encounters = 0; this.wasClose = false; this.lunging = false; this.lungeT = 0;
+    this.heardCount = 0; this.setPiece = false; this.speedMult = diff.entitySpeed; this.hearing = diff.hearing;
+    this.phase = 0; this.speed = 0; this.squash = 1; this.hunch = 0.2; this.nextTwitch = 0.3; this.tw.fill(0); this.headTilt = 0;
+    this.dist = 99; this.stepSide = 0; this.moving = 0;
+    this.pose(0);
+  },
+  walkable(i) { const L = this.L, k = L.kind[i]; return k !== KIND.SOLID && k !== KIND.RUBBLE && !L.navBlock[i]; },
+  nearestWalk(i) {
+    const L = this.L, W = L.W;
+    if (i >= 0 && i < W * L.H && this.walkable(i)) return i;
+    const x0 = i % W, z0 = (i / W) | 0;
+    for (let r = 1; r <= 8; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.abs(dx) !== r && Math.abs(dz) !== r) continue;
+      const x = x0 + dx, z = z0 + dz; if (x < 0 || z < 0 || x >= W || z >= L.H) continue;
+      const j = z * W + x; if (this.walkable(j)) return j;
+    }
+    return -1;
+  },
+  findPath(sx, sz, tx, tz) {
+    const L = this.L, W = L.W, H = L.H, kind = L.kind;
+    let s = this.nearestWalk(Math.floor(sz) * W + Math.floor(sx)), g = this.nearestWalk(Math.floor(tz) * W + Math.floor(tx));
+    if (s < 0 || g < 0) return false;
+    const st = ++this.stamp, gS = this.gS, par = this.par, closed = this.closed, openS = this.openS, hn = this.heapN, hf = this.heapF;
+    const gx = g % W, gz = (g / W) | 0;
+    const hfun = (c) => { const dx = Math.abs((c % W) - gx), dz = Math.abs(((c / W) | 0) - gz); return (dx + dz) + (1.414 - 2) * Math.min(dx, dz); };
+    let hs = 0;
+    const push = (n, f) => { let i = hs++; hn[i] = n; hf[i] = f; while (i > 0) { const p = (i - 1) >> 1; if (hf[p] <= hf[i]) break; const tn = hn[p], tf = hf[p]; hn[p] = hn[i]; hf[p] = hf[i]; hn[i] = tn; hf[i] = tf; i = p; } };
+    const pop = () => {
+      const top = hn[0]; hs--; if (hs > 0) { hn[0] = hn[hs]; hf[0] = hf[hs]; let i = 0;
+        for (;;) { const l = i * 2 + 1, r = l + 1; let m = i; if (l < hs && hf[l] < hf[m]) m = l; if (r < hs && hf[r] < hf[m]) m = r; if (m === i) break; const tn = hn[m], tf = hf[m]; hn[m] = hn[i]; hf[m] = hf[i]; hn[i] = tn; hf[i] = tf; i = m; } }
+      return top;
+    };
+    gS[s] = 0; par[s] = -1; openS[s] = st; push(s, hfun(s));
+    let found = false, guard = 0;
+    while (hs > 0 && guard++ < W * H * 2) {
+      if (hs >= hn.length - 8) break;
+      const c = pop();
+      if (closed[c] === st) continue;
+      closed[c] = st;
+      if (c === g) { found = true; break; }
+      const cx = c % W, cz = (c / W) | 0;
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dz) continue;
+        const nx = cx + dx, nz = cz + dz; if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue;
+        const n = nz * W + nx; if (closed[n] === st || !this.walkable(n)) continue;
+        const diag = dx && dz;
+        if (diag && (!this.walkable(cz * W + nx) || !this.walkable(nz * W + cx))) continue;
+        const cost = (diag ? 1.414 : 1) * (kind[n] === KIND.CRAWL ? 2.5 : 1);
+        const ng = gS[c] + cost;
+        if (openS[n] !== st || ng < gS[n]) { gS[n] = ng; par[n] = c; openS[n] = st; push(n, ng + hfun(n)); }
+      }
+    }
+    if (!found) return false;
+    let len = 0;
+    for (let c = g; c !== -1 && len < this.pathTmp.length; c = par[c]) this.pathTmp[len++] = c;
+    for (let k = 0; k < len; k++) this.path[k] = this.pathTmp[len - 1 - k];
+    this.pathLen = len; this.pathIdx = len > 1 ? 1 : 0;
+    return true;
+  },
+  setDest(x, z) {
+    this.destX = x; this.destZ = z;
+    this.hasDest = this.findPath(this.x, this.z, x, z);
+    if (this.hasDest) { const W = this.L.W, g = this.path[this.pathLen - 1]; if (!this.walkable(Math.floor(z) * W + Math.floor(x))) { this.destX = (g % W) + 0.5; this.destZ = ((g / W) | 0) + 0.5; } }
+    return this.hasDest;
+  },
+  randomPointIn(r) {
+    const L = this.L;
+    for (let k = 0; k < 20; k++) {
+      const x = r.x + 1 + Math.floor(Math.random() * Math.max(1, r.w - 2)), z = r.z + 1 + Math.floor(Math.random() * Math.max(1, r.h - 2));
+      if (this.walkable(z * L.W + x)) return [x + 0.5, z + 0.5];
+    }
+    return [r.cx, r.cz];
+  },
+  enter(s) {
+    this.state = s; this.stateT = 0; this.searching = false; this.listenT = 0; this.repathT = 0;
+    if (s !== 'HUNT') this.lunging = false;
+  },
+  pickPatrol(P) {
+    const rooms = this.L.rooms;
+    let r;
+    if (Math.random() < 0.5) {
+      const near = rooms.filter((q) => Math.hypot(q.cx - P.x, q.cz - P.z) < 28);
+      r = near.length ? near[Math.floor(Math.random() * near.length)] : rooms[Math.floor(Math.random() * rooms.length)];
+    } else r = rooms[Math.floor(Math.random() * rooms.length)];
+    const [x, z] = this.randomPointIn(r);
+    this.setDest(x, z);
+  },
+  hear(x, z, radius, kind) {
+    if (Game.state !== 'playing' || this.lunging) return false;
+    let d = Math.hypot(x - this.x, z - this.z);
+    if (!Collision.lineClear(this.L, this.x, this.z, x, z, false)) d *= 1.45;
+    if (d > radius * this.hearing) return false;
+    const err = Math.min(4, d * 0.12);
+    const tx = x + (Math.random() - 0.5) * 2 * err, tz = z + (Math.random() - 0.5) * 2 * err;
+    if (kind === 'alarm') { this.enter('HUNT'); this.lastX = x; this.lastZ = z; this.huntT = 14; this.setDest(x, z); return true; }
+    if (this.state === 'HUNT') { this.lastX = tx; this.lastZ = tz; this.huntT = Math.max(this.huntT, 3); return true; }
+    if (kind === 'loud' && d < radius * 0.5) { this.enter('HUNT'); this.lastX = tx; this.lastZ = tz; this.huntT = Config.entity.huntDuration; this.setDest(tx, tz); return true; }
+    this.heardCount++;
+    this.enter('INVESTIGATE'); this.invX = tx; this.invZ = tz; this.setDest(tx, tz);
+    return true;
+  },
+  onScanned() {
+    if (this.lunging || Game.state !== 'playing') return;
+    const P = Game.player;
+    this.enter('HUNT'); this.lastX = P.x; this.lastZ = P.z; this.huntT = Config.entity.huntDuration; this.scanBoost = 1.15;
+    this.setDest(P.x, P.z);
+    AudioSys.shriek();
+    Game.glitchKick(0.5);
+  },
+  startLunge() {
+    this.lunging = true; this.state = 'HUNT'; this.lungeT = 0;
+    AudioSys.shriek(); Game.glitchKick(0.9);
+  },
+  repath() { if (this.hasDest) this.setDest(this.destX, this.destZ); },
+  update(dt, P, time) {
+    const E = Config.entity, L = this.L;
+    this.stateT += dt;
+    const dxp = P.x - this.x, dzp = P.z - this.z, dist = Math.sqrt(dxp * dxp + dzp * dzp);
+    this.dist = dist;
+    let spd = 0, arrived = false;
+    const mult = this.speedMult * (this.setPiece ? E.setPieceMult : 1);
+    if (this.lunging) {
+      this.lungeT += dt;
+      if ((this.repathT -= dt) <= 0) { this.repathT = 0.2; this.setDest(P.x, P.z); }
+      spd = E.lungeSpeed * this.speedMult;
+      if (dist < E.killRadius && time > E.graceTime) { Game.die(); return; }
+      if (this.lungeT > 4) { this.lunging = false; this.enter('INVESTIGATE'); this.invX = P.x; this.invZ = P.z; this.setDest(P.x, P.z); }
+    } else {
+      switch (this.state) {
+        case 'PATROL':
+          if (!this.hasDest || this.atDest()) { if (this.listenT <= 0 && Math.random() < 0.35) this.listenT = 1 + Math.random() * 1.5; this.pickPatrol(P); }
+          spd = E.patrolSpeed * mult;
+          break;
+        case 'INVESTIGATE':
+          if (!this.searching) {
+            spd = E.investigateSpeed * mult;
+            if (!this.hasDest || this.atDest()) { this.searching = true; this.searchT = E.searchDuration; this.nextSearch = 0; this.listenT = 1.2; }
+          } else {
+            spd = E.patrolSpeed * 0.8 * mult;
+            this.searchT -= dt; this.nextSearch -= dt;
+            if (this.nextSearch <= 0) {
+              this.nextSearch = 1.8 + Math.random() * 2.4;
+              const a = Math.random() * TAU, r = 1.5 + Math.random() * 3.5;
+              this.setDest(this.invX + Math.cos(a) * r, this.invZ + Math.sin(a) * r);
+              if (Math.random() < 0.5) this.listenT = 0.6 + Math.random() * 1.2;
+            }
+            if (this.searchT <= 0) { if (this.heardCount >= 2) { this.enter('STALK'); this.heardCount = 0; } else this.enter('PATROL'); }
+          }
+          break;
+        case 'HUNT':
+          this.huntT -= dt;
+          if ((this.repathT -= dt) <= 0) { this.repathT = 0.45; this.setDest(this.lastX, this.lastZ); }
+          spd = E.huntSpeed * this.speedMult * (this.scanBoost || 1);
+          {
+            const there = Math.hypot(this.lastX - this.x, this.lastZ - this.z) < 1.4;
+            if (this.huntT <= 0 || (there && this.atDest())) {
+              // lost the trail: keep heading to the last known spot, then search it
+              this.scanBoost = 1; this.enter('INVESTIGATE'); this.invX = this.lastX; this.invZ = this.lastZ;
+              if (there) { this.searching = true; this.searchT = E.searchDuration; this.nextSearch = 0.5; this.listenT = 1.0; }
+              else this.setDest(this.lastX, this.lastZ);
+            }
+          }
+          break;
+        case 'STALK': {
+          if ((this.repathT -= dt) <= 0) {
+            this.repathT = 1.6;
+            const k = dist > 0.01 ? 9 / dist : 0;
+            this.setDest(P.x - dxp * k, P.z - dzp * k);
+          }
+          spd = dist < 7 ? 0.2 : E.stalkSpeed * this.speedMult;
+          if (this.stateT > E.stalkDuration) this.enter('RETREAT');
+          break;
+        }
+        case 'RETREAT':
+          if (this.stateT < dt * 1.5 || !this.hasDest) {
+            let best = null, bd = -1;
+            for (let k = 0; k < 6; k++) { const r = L.rooms[Math.floor(Math.random() * L.rooms.length)], d = Math.hypot(r.cx - P.x, r.cz - P.z); if (d > bd) { bd = d; best = r; } }
+            const [x, z] = this.randomPointIn(best); this.setDest(x, z);
+          }
+          spd = E.retreatSpeed * this.speedMult;
+          if (this.atDest() || this.stateT > 40) this.enter('PATROL');
+          break;
+      }
+      // proximity awareness (fairness: first pass over a crouched, still player never detects)
+      if (dist < E.senseRadius && time > E.graceTime * 0.5) {
+        this.wasClose = true;
+        const still = P.speed < 0.15, crouchStill = still && P.crouched && time - Scanner.lastScan > 1.0;
+        let rate = P.noise * E.suspicionNoise + (crouchStill ? (this.grace ? 0 : E.suspicionStill) : still ? E.suspicionStanding : P.crouched ? 0.25 : 0.6);
+        if (this.state === 'HUNT') rate *= E.suspicionHuntMult;
+        this.suspicion += rate * dt;
+        if (this.suspicion >= 1) this.startLunge();
+      } else {
+        this.suspicion = Math.max(0, this.suspicion - dt * 0.25);
+        if (this.wasClose && dist > E.senseRadius + 3) { this.wasClose = false; this.encounters++; this.grace = false; }
+      }
+    }
+    if (this.listenT > 0 && !this.lunging) { this.listenT -= dt; spd = 0; }
+    // crawlspaces slow it down
+    const ci = Math.floor(this.z) * L.W + Math.floor(this.x);
+    if (L.kind[ci] === KIND.CRAWL) spd *= E.crawlSpeedMult;
+    const moved = this.follow(dt, spd);
+    this.speed = lerp(this.speed, moved / Math.max(dt, 1e-4), Math.min(1, dt * 8));
+    // squash under low ceilings
+    const ce = L.ceil[ci] || 3;
+    const sq = clamp((ce - 0.1) / E.height, 0.34, 1);
+    this.squash = lerp(this.squash, sq, Math.min(1, dt * 4));
+    this.hunch = lerp(this.hunch, (this.state === 'HUNT' ? 0.55 : 0.22) + (1 - this.squash) * 0.9, Math.min(1, dt * 3));
+    this.animate(dt, time);
+    AudioSys.entityAudio(dt, this.x, 1.8 * this.squash, this.z, dist, Game.diff.heartbeat);
+  },
+  atDest() {
+    if (!this.hasDest) return true;
+    return this.pathIdx >= this.pathLen && Math.hypot(this.destX - this.x, this.destZ - this.z) < 0.35;
+  },
+  follow(dt, spd) {
+    if (!this.hasDest || spd <= 0) return 0;
+    const L = this.L, W = L.W;
+    this.smoothT -= dt;
+    if (this.smoothT <= 0) {
+      this.smoothT = 0.15;
+      let k = 0;
+      while (this.pathIdx + 1 < this.pathLen && k++ < 4) {
+        const n = this.path[this.pathIdx + 1];
+        if (Collision.lineClear(L, this.x, this.z, (n % W) + 0.5, ((n / W) | 0) + 0.5, true)) this.pathIdx++; else break;
+      }
+    }
+    let tx, tz;
+    if (this.pathIdx < this.pathLen) { const c = this.path[this.pathIdx]; tx = (c % W) + 0.5; tz = ((c / W) | 0) + 0.5; }
+    else { tx = this.destX; tz = this.destZ; }
+    const dx = tx - this.x, dz = tz - this.z, d = Math.sqrt(dx * dx + dz * dz);
+    if (d < 0.2) { if (this.pathIdx < this.pathLen) this.pathIdx++; return 0; }
+    const step = Math.min(d, spd * dt);
+    this.x += (dx / d) * step; this.z += (dz / d) * step;
+    const ty = Math.atan2(dx, dz);
+    let dy = ty - this.yaw; dy = ((dy + Math.PI) % TAU + TAU) % TAU - Math.PI;
+    this.yaw += dy * Math.min(1, dt * 6);
+    return step;
+  },
+  // compute joints for a pose into `out` (world space)
+  computeJoints(out, x, z, yaw, sy, phase, swing, hunch, tw, headTilt) {
+    const J = out;
+    const set = (i, a, b, c) => { J[i * 3] = a; J[i * 3 + 1] = b; J[i * 3 + 2] = c; };
+    set(0, 0, (1.55 + Math.abs(Math.sin(phase)) * 0.05 * swing) * sy, 0);
+    set(1, 0, J[1] + 0.75 * sy, 0.12 + hunch * 0.35);
+    set(2, 0, J[4] + 0.2 * sy, J[5] + 0.1 + hunch * 0.2);
+    set(3, headTilt * 0.22, J[7] + 0.42 * sy, J[8] + 0.16 + hunch * 0.12);
+    set(4, J[9] * 1.2, J[10] - 0.1 * sy, J[11] + 0.27);
+    for (let s = -1; s <= 1; s += 2) {
+      const o = s < 0 ? 5 : 9, lo = s < 0 ? 13 : 17;
+      const armSw = Math.sin(phase + (s > 0 ? 0 : Math.PI)) * 0.35 * swing;
+      set(o, s * 0.36, J[4] - 0.03 * sy, J[5] - 0.02);
+      set(o + 1, J[o * 3] + s * 0.08, J[o * 3 + 1] - 0.74 * sy, J[o * 3 + 2] + 0.06 + armSw * 0.6);
+      set(o + 2, J[o * 3 + 3] + s * 0.02, J[o * 3 + 4] - 0.76 * sy, J[o * 3 + 5] + 0.12 + armSw * 0.9 + hunch * 0.15);
+      set(o + 3, J[o * 3 + 6] + s * 0.01, J[o * 3 + 7] - 0.42 * sy, J[o * 3 + 8] + 0.14 + armSw * 0.5);
+      const lp = phase + (s > 0 ? Math.PI : 0), a = Math.sin(lp) * 0.45 * swing, b = Math.max(0, -Math.cos(lp)) * 0.9 * swing + 0.1;
+      set(lo, s * 0.15, J[1] - 0.06 * sy, 0);
+      set(lo + 1, J[lo * 3], J[lo * 3 + 1] - 0.72 * Math.cos(a) * sy, 0.72 * Math.sin(a));
+      set(lo + 2, J[lo * 3 + 3], J[lo * 3 + 4] - 0.7 * Math.cos(a - b) * sy, J[lo * 3 + 5] + 0.7 * Math.sin(a - b));
+      set(lo + 3, J[lo * 3 + 6], Math.max(0.02, J[lo * 3 + 7] - 0.02), J[lo * 3 + 8] + 0.2);
+    }
+    const c = Math.cos(yaw), sn = Math.sin(yaw);
+    for (let i = 0; i < 21; i++) {
+      let lx = J[i * 3], ly = J[i * 3 + 1], lz = J[i * 3 + 2];
+      if (tw) { lx += tw[i * 3]; ly += tw[i * 3 + 1]; lz += tw[i * 3 + 2]; }
+      J[i * 3] = x + lx * c + lz * sn; J[i * 3 + 1] = Math.max(0.01, ly); J[i * 3 + 2] = z - lx * sn + lz * c;
+    }
+  },
+  buildSpheres(J, S) {
+    let k = 0;
+    for (let bi = 0; bi < BONES.length; bi++) {
+      const bn = BONES[bi], a = bn[0], b = bn[1], ra = bn[2], rb = bn[3], n = bn[4];
+      for (let s = 0; s <= n; s++) {
+        const t = s / n, o = k * 4;
+        S[o] = J[a * 3] + (J[b * 3] - J[a * 3]) * t; S[o + 1] = J[a * 3 + 1] + (J[b * 3 + 1] - J[a * 3 + 1]) * t; S[o + 2] = J[a * 3 + 2] + (J[b * 3 + 2] - J[a * 3 + 2]) * t;
+        S[o + 3] = ra + (rb - ra) * t; k++;
+      }
+    }
+  },
+  pose(dt) { this.animate(dt || 0, 0); },
+  animate(dt, time) {
+    const swing = clamp(this.speed / 2.2, 0, 1.3);
+    const prev = Math.sin(this.phase);
+    this.phase += dt * (this.speed / 2.0) * Math.PI;
+    if (this.speed > 0.2 && Math.sign(Math.sin(this.phase)) !== Math.sign(prev)) {
+      const vol = this.state === 'STALK' ? 0.18 : clamp(0.25 + this.speed * 0.18, 0.25, 1.1);
+      AudioSys.entityStep(vol);
+    }
+    const tw = this.tw, decay = Math.exp(-dt * 7);
+    for (let i = 0; i < tw.length; i++) tw[i] *= decay;
+    this.nextTwitch -= dt;
+    if (this.nextTwitch <= 0) {
+      this.nextTwitch = (this.state === 'HUNT' ? 0.05 : 0.12) + Math.random() * 0.5;
+      const j = Math.floor(Math.random() * 21), m = j === 3 || j === 4 ? 0.4 : 0.22;
+      tw[j * 3] = (Math.random() - 0.5) * m; tw[j * 3 + 1] = (Math.random() - 0.5) * m * 0.5; tw[j * 3 + 2] = (Math.random() - 0.5) * m;
+      if (Math.random() < 0.25) this.headTilt = (Math.random() - 0.5) * 2.2;
+    }
+    if (this.listenT > 0) this.headTilt = Math.sin(time * 2.3) * 1.3;
+    this.headTilt *= Math.exp(-dt * 0.8);
+    this.computeJoints(this.J, this.x, this.z, this.yaw, this.squash, this.phase, swing, this.hunch, tw, this.headTilt);
+    this.buildSpheres(this.J, this.S);
+  },
+  // ray vs sphere-chain body; returns t or -1
+  raycast(ox, oy, oz, dx, dy, dz, maxT) {
+    if (!this.L) return -1;
+    const cy = 1.5 * this.squash, R = 2.0;
+    let ocx = ox - this.x, ocy = oy - cy, ocz = oz - this.z;
+    let b = ocx * dx + ocy * dy + ocz * dz, c = ocx * ocx + ocy * ocy + ocz * ocz - R * R;
+    if (b * b - c < 0 || (b > 0 && c > 0)) return -1;
+    const S = this.S; let best = maxT, hit = false;
+    for (let i = 0; i < BONE_SPHERES; i++) {
+      const o = i * 4, r = S[o + 3];
+      ocx = ox - S[o]; ocy = oy - S[o + 1]; ocz = oz - S[o + 2];
+      b = ocx * dx + ocy * dy + ocz * dz; c = ocx * ocx + ocy * ocy + ocz * ocz - r * r;
+      const disc = b * b - c;
+      if (disc < 0) continue;
+      const t = -b - Math.sqrt(disc);
+      if (t > 0 && t < best) { best = t; hit = true; }
+    }
+    return hit ? best : -1;
+  },
+  // spawn a point-cloud silhouette (used by scares and the death flash)
+  figure(x, z, yaw, n, type, time, cam) {
+    this.computeJoints(this.FJ, x, z, yaw, 1, 0.6, 0.2, 0.35, null, 0.6);
+    const J = this.FJ, cx = cam.x, cy = cam.y, cz = cam.z;
+    let total = 0; for (const bn of BONES) total += bn[4];
+    for (let k = 0; k < n; k++) {
+      let pick = Math.random() * total, bi = 0;
+      while (pick > BONES[bi][4] && bi < BONES.length - 1) { pick -= BONES[bi][4]; bi++; }
+      const [a, b, ra, rb] = BONES[bi], t = Math.random();
+      const px = J[a * 3] + (J[b * 3] - J[a * 3]) * t, py = J[a * 3 + 1] + (J[b * 3 + 1] - J[a * 3 + 1]) * t, pz = J[a * 3 + 2] + (J[b * 3 + 2] - J[a * 3 + 2]) * t;
+      const r = ra + (rb - ra) * t;
+      let ux = Math.random() * 2 - 1, uy = Math.random() * 2 - 1, uz = Math.random() * 2 - 1;
+      const ul = 1 / (Math.sqrt(ux * ux + uy * uy + uz * uz) || 1); ux *= ul; uy *= ul; uz *= ul;
+      if (ux * (cx - px) + uy * (cy - py) + uz * (cz - pz) < 0) { ux = -ux; uy = -uy; uz = -uz; }
+      Lidar.add(px + ux * r, py + uy * r, pz + uz * r, type, time);
+    }
+  },
+};
+
+// =====================================================================
+// SECTION: Director  — tension pacing + scripted scares (never stacked)
+// =====================================================================
+const Director = {
+  reset() { this.lastScare = 0; this.gap = Config.director.firstScareAt; this.last = ''; this.activeT = 0; this.count = 0; this.lastType = '-'; },
+  update(dt, time) {
+    if (this.activeT > 0) { this.activeT -= dt; return; }
+    if (time - this.lastScare < this.gap) return;
+    const E = Entity;
+    if (E.dist < Config.director.minEntityDist || E.state === 'HUNT' || E.lunging || Objectives.speaking || Scanner.recal) {
+      this.lastScare = time - this.gap + 5; // real threat present: postpone, don't stack
+      return;
+    }
+    const tension = clamp(1 - E.dist / 40, 0, 1);
+    const table = [['ghost', 3], ['door', 3], ['whisper', 2.6 + tension], ['lightsOut', 1.3], ['handprint', 1.5], ['silhouette', 0.7]];
+    let sum = 0; for (const [n, w] of table) if (n !== this.last) sum += w;
+    let r = Math.random() * sum, pick = 'door';
+    for (const [n, w] of table) { if (n === this.last) continue; if ((r -= w) <= 0) { pick = n; break; } }
+    this.trigger(pick, time);
+    this.last = pick; this.lastType = pick; this.count++;
+    this.lastScare = time; this.gap = Config.director.gapMin + Math.random() * (Config.director.gapMax - Config.director.gapMin);
+  },
+  trigger(type, time) {
+    const P = Game.player, cam = Game.cam.position, L = Game.level;
+    switch (type) {
+      case 'ghost': {
+        // fake contacts: a figure (or a phantom wall fragment) that was never there
+        for (let k = 0; k < 8; k++) {
+          const a = P.yaw + (Math.random() - 0.5) * 1.6, fx = -Math.sin(a), fz = -Math.cos(a);
+          Collision.castRay(L, cam.x, 1.0, cam.z, fx, 0, fz, 30);
+          if (HIT.t < 5) continue;
+          const d = Math.min(HIT.t - 1.2, 4 + Math.random() * 6), x = cam.x + fx * d, z = cam.z + fz * d;
+          if (Math.random() < 0.65) Entity.figure(x, z, Math.atan2(cam.x - x, cam.z - z), 650, SURF.GHOST_CYAN, time, cam);
+          else for (let i = 0; i < 500; i++) { const s = (Math.random() - 0.5) * 1.6; Lidar.add(x + fz * s, Math.random() * 2.1, z - fx * s, SURF.GHOST_CYAN, time); }
+          AudioSys.glitch(0.12);
+          break;
+        }
+        break;
+      }
+      case 'door': {
+        const a = Math.random() * TAU, d = 18 + Math.random() * 16;
+        AudioSys.doorSlam(P.x + Math.cos(a) * d, 1.5, P.z + Math.sin(a) * d);
+        break;
+      }
+      case 'whisper': AudioSys.whisper(P.x, cam.y, P.z); this.activeT = 3; break;
+      case 'lightsOut': Scanner.blackout(3); Game.glitchKick(0.7); this.activeT = 3.5; break;
+      case 'handprint': Scanner.handMask = true; break;
+      case 'silhouette': Scanner.silArmed = true; break;
+    }
+  },
+  trySilhouette(time) {
+    const cam = Game.cam.position, P = Game.player;
+    const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+    Collision.castRay(Game.level, cam.x, 1.0, cam.z, fx, 0, fz, Config.lidar.maxRange);
+    if (HIT.t < 9) return; // too close to be plausible, stay armed
+    const side = (Math.random() < 0.5 ? -1 : 1) * 0.35;
+    const a = P.yaw + side, d = Math.min(HIT.t - 0.8, 24);
+    const x = cam.x - Math.sin(a) * d, z = cam.z - Math.cos(a) * d;
+    if (!Collision.lineClear(Game.level, cam.x, cam.z, x, z, false)) return;
+    Entity.figure(x, z, Math.atan2(cam.x - x, cam.z - z), 420, SURF.GHOST_RED, time, cam);
+    Scanner.silArmed = false;
+  },
+  // hand-shaped dropout mask in scan space (u,v in [-1,1])
+  handHole(u, v) {
+    const px = (u - 0.05) / 0.62, py = (v + 0.12) / 0.62;
+    if ((px * px) / 0.16 + ((py + 0.25) * (py + 0.25)) / 0.13 < 1) return true; // palm
+    const fingers = [[-0.3, 0.15, -0.42, 0.75], [-0.1, 0.2, -0.13, 0.92], [0.1, 0.2, 0.12, 0.95], [0.28, 0.15, 0.38, 0.78], [0.38, -0.25, 0.75, 0.05]];
+    for (const [ax, ay, bx, by] of fingers) {
+      const dx = bx - ax, dy = by - ay, t = clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy), 0, 1);
+      const qx = ax + dx * t - px, qy = ay + dy * t - py;
+      if (qx * qx + qy * qy < 0.0065) return true;
+    }
+    return false;
+  },
+};
+
+// =====================================================================
+// SECTION: Objectives  — fuses, generator, lift, audio logs, set-piece
+// =====================================================================
+const LOGS = [
+  { who: 'HALVORSEN · STATION DIRECTOR · DAY 112', lines: [
+    'Array went live at oh-four-hundred.',
+    'We pinged the trench floor at eleven kilometres. The return came back four seconds late, with two extra echoes.',
+    'Rourke says multipath. Rourke is wrong.',
+    'Multipath does not answer in our own voices.' ] },
+  { who: 'OKAFOR · ACOUSTICS · DAY 118', lines: [
+    'Pell started calling the dead zone under the array the Voidness, and now we all do.',
+    'We fire a ping into it and nothing comes back. Not quiet. Nothing.',
+    'The hydrophones read zero. Zero is not a value the ocean produces.',
+    'I left a recorder at the edge overnight. This morning it had eleven hours of my own breathing on it. I was asleep in C-wing.' ] },
+  { who: 'ROURKE · MAINTENANCE · DAY 124', lines: [
+    'Director wants the array dark. I pulled the fuse cores and spread them across the wings so nobody can put them back without walking the whole station.',
+    'Something walks the ring corridor at night. It stops when I stop.',
+    'I greased every hatch hinge so I would hear them open. I have not heard a single one open.',
+    'So it was already inside.' ] },
+  { who: 'PELL · MEDICAL · DAY 127', lines: [
+    'Okafor stopped speaking on Tuesday. Not refusing. Unable. Her mouth moves and the room takes the sound.',
+    'Last night I swept her bunk with the handheld rig. The bed came back. The wall came back.',
+    'She did not. She was sitting right in front of me, holding my wrist.',
+    'Her hand was cold in the shape of a hand. That is the only way I can say it.' ] },
+  { who: 'HALVORSEN · DAY 130', lines: [
+    'We had the direction wrong. The Voidness is not below us. It is the absence of a return.',
+    'Anything that gives back no echo can live inside it, and we opened a door every time we listened.',
+    'It learned our shape from the pings. Long. Thin. Built out of echoes that came back wrong.',
+    'It cannot see. It has never needed to.' ] },
+  { who: 'ROURKE · FINAL ENTRY', lines: [
+    'If you are hearing this, they sent you down with one of the prototype rigs. Listen to me.',
+    'Every pulse you fire is a voice in an empty room. When you light it up, it lights you up.',
+    'Stay low. Stay still. It can walk right past a quiet man. I have watched it do it.',
+    'Each core you seat in that generator will scream. Plan your way out before you do it. The lift takes its time.' ] },
+];
+const Objectives = {
+  reset(L) {
+    this.L = L;
+    this.fusesHeld = 0; this.fusesFound = 0; this.fusesInserted = 0; this.power = false;
+    this.liftCalled = false; this.liftT = 0; this.liftArrived = false; this.logsFound = 0; this.collapsed = false;
+    this.speaking = false; this.subs = []; this.subT = 0; this.subWho = ''; this.logNoiseT = 0;
+    this.propToPickup = new Int32Array(L.props.length).fill(-1);
+    L.pickups.forEach((p, i) => { this.propToPickup[p.prop] = i; });
+    this.hums = [];
+    for (const p of L.pickups) if (p.kind === 'fuse') { const h = AudioSys.fuseHum(p.x, p.y, p.z); p.hum = h; if (h) this.hums.push(h); }
+    this.targets = [];
+    for (const p of L.pickups) this.targets.push({ kind: p.kind, pickup: p, prop: p.prop, x: p.x, y: p.y, z: p.z });
+    this.targets.push({ kind: 'gen', prop: L.genPanel, x: L.genPos.x, y: L.genPos.y, z: L.genPos.z });
+    this.targets.push({ kind: 'call', prop: L.callPanel, x: L.callPos.x, y: L.callPos.y, z: L.callPos.z });
+    this.refreshLog();
+  },
+  stopAll() {
+    for (const h of this.hums || []) h.stop();
+    this.hums = [];
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+    AudioSys.logStatic(false);
+    this.speaking = false; this.subs = []; HUD.subs('', '');
+  },
+  refreshLog() {
+    const e = [];
+    e.push({ t: 'Restore power — recover fuse cores (' + this.fusesFound + '/3)', s: this.fusesFound >= 3 ? 'done' : 'cur' });
+    if (this.fusesFound > 0) e.push({ t: 'Seat fuse cores in the generator (' + this.fusesInserted + '/3)', s: this.power ? 'done' : 'cur' });
+    if (this.power) e.push({ t: 'Call the lift — central hub', s: this.liftCalled ? 'done' : 'cur' });
+    if (this.liftCalled && !this.liftArrived) e.push({ t: 'Survive. Lift arriving: ' + Math.ceil(this.liftT) + 's', s: 'cur' });
+    if (this.liftArrived) e.push({ t: 'Get in the lift', s: 'cur' });
+    if (this.logsFound > 0) e.push({ t: 'Audio logs ' + this.logsFound + '/6', s: 'cur' });
+    HUD.setLog(e);
+  },
+  noteSeen(prop, time) { const i = this.propToPickup[prop]; if (i >= 0) this.L.pickups[i].seen = time; },
+  findTarget(cam, P) {
+    const R = Config.player.interactRange, fx = -Math.sin(P.yaw) * Math.cos(P.pitch), fy = Math.sin(P.pitch), fz = -Math.cos(P.yaw) * Math.cos(P.pitch);
+    let best = null, bd = 0.82;
+    for (let ti = 0; ti < this.targets.length; ti++) {
+      const t = this.targets[ti];
+      if (t.pickup && !t.pickup.active) continue;
+      if (t.kind === 'call' && this.liftCalled) continue;
+      if (t.kind === 'gen' && this.power) continue;
+      const dx = t.x - cam.x, dy = t.y - cam.y, dz = t.z - cam.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (d > R) continue;
+      const dot = (dx * fx + dy * fy + dz * fz) / d;
+      if (dot < bd) continue;
+      Collision.castRay(this.L, cam.x, cam.y, cam.z, dx / d, dy / d, dz / d, d + 0.3);
+      if (HIT.prop !== t.prop && HIT.t < d - 0.35) continue;
+      best = t; bd = dot;
+    }
+    return best;
+  },
+  promptFor(t) {
+    if (!t) return '';
+    switch (t.kind) {
+      case 'fuse': return '[E] TAKE FUSE CORE';
+      case 'cell': return '[E] TAKE BATTERY CELL';
+      case 'log': return '[E] PLAY AUDIO LOG';
+      case 'gen': return this.fusesHeld > 0 ? '[E] SEAT FUSE CORE (' + this.fusesInserted + '/3) — LOUD' : 'GENERATOR OFFLINE — ' + this.fusesInserted + '/3 CORES';
+      case 'call': return this.power ? '[E] CALL LIFT — LOUD' : 'LIFT — NO POWER';
+    }
+    return '';
+  },
+  interact(t, time) {
+    if (!t) return;
+    const L = this.L, P = Game.player;
+    switch (t.kind) {
+      case 'fuse': case 'cell': case 'log': {
+        const p = t.pickup; p.active = false; LevelGen.setPropActive(L, p.prop, false);
+        Scanner.reach();
+        Game.emitNoise(Config.noise.pickup, 0.5, 'pickup');
+        if (t.kind === 'cell') { Scanner.spares++; AudioSys.pickup(false); HUD.toast('SPARE CELL +1', false, 1.2); }
+        else if (t.kind === 'log') { AudioSys.pickup(false); this.playLog(); }
+        else {
+          if (p.hum) { p.hum.stop(); }
+          this.fusesHeld++; this.fusesFound++; AudioSys.pickup(true);
+          HUD.toast('FUSE CORE ' + this.fusesFound + '/3', false, 1.6);
+          if (this.fusesFound === 2 && !this.collapsed) Game.setPiece();
+        }
+        this.refreshLog();
+        break;
+      }
+      case 'gen':
+        if (this.fusesHeld <= 0) { AudioSys.emptyClick(); return; }
+        Scanner.reach();
+        this.fusesHeld--;
+        LevelGen.setPropActive(L, L.genSlots[this.fusesInserted], true);
+        this.fusesInserted++;
+        AudioSys.genInsert(t.x, t.y, t.z);
+        Game.emitNoise(Config.noise.insert, 1, 'alarm');
+        Game.shake(0.5);
+        if (this.fusesInserted >= 3) {
+          this.power = true;
+          AudioSys.powerOn(t.x, t.y, t.z);
+          HUD.toast('POWER RESTORED', false, 2.5);
+        } else HUD.toast('CORE SEATED ' + this.fusesInserted + '/3', false, 1.6);
+        this.refreshLog();
+        break;
+      case 'call':
+        if (!this.power) { AudioSys.emptyClick(); return; }
+        Scanner.reach();
+        this.liftCalled = true; this.liftT = Config.lift.arriveTime;
+        AudioSys.liftCall(L.lift.x, 2, L.lift.z, Config.lift.arriveTime);
+        Game.emitNoise(Config.noise.lift, 1, 'alarm');
+        HUD.toast('LIFT CALLED — HIDE', true, 2.2);
+        this.refreshLog();
+        break;
+    }
+  },
+  playLog() {
+    const log = LOGS[Math.min(this.logsFound, LOGS.length - 1)];
+    this.logsFound++;
+    this.subs = log.lines.slice(); this.subWho = log.who; this.subT = 0; this.speaking = true; this.logNoiseT = 1;
+    AudioSys.logStatic(true);
+    this.nextSub();
+    try {
+      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(log.lines.join(' '));
+        u.pitch = 0.45; u.rate = 0.8; u.volume = 0.9;
+        const vs = speechSynthesis.getVoices() || [];
+        const v = vs.find((x) => /en[-_]GB/i.test(x.lang)) || vs.find((x) => /^en/i.test(x.lang));
+        if (v) u.voice = v;
+        speechSynthesis.speak(u);
+      }
+    } catch (e) { /* speech unavailable: subtitles carry it */ }
+  },
+  nextSub() {
+    if (!this.subs.length) { this.speaking = false; HUD.subs('', ''); AudioSys.logStatic(false); return; }
+    const line = this.subs.shift();
+    this.subT = Math.max(2.4, line.length * 0.078);
+    HUD.subs(this.subWho, line);
+  },
+  update(dt, time) {
+    const P = Game.player, L = this.L;
+    if (this.speaking) {
+      this.subT -= dt; if (this.subT <= 0) this.nextSub();
+      if ((this.logNoiseT -= dt) <= 0) { this.logNoiseT = 3; Game.emitNoise(Config.noise.log, 0.2, 'log'); }
+    }
+    if (this.liftCalled && !this.liftArrived) {
+      const prev = Math.ceil(this.liftT);
+      this.liftT -= dt;
+      if (Math.ceil(this.liftT) !== prev) this.refreshLog();
+      if (this.liftT <= 0) {
+        this.liftArrived = true;
+        for (const d of L.liftDoors) LevelGen.setPropActive(L, d, false);
+        AudioSys.liftArrive(L.lift.x, 1.5, L.lift.z);
+        Game.emitNoise(60, 1, 'alarm');
+        HUD.toast('LIFT HAS ARRIVED', false, 2.5);
+        this.refreshLog();
+      }
+    }
+    if (this.liftArrived && Game.state === 'playing') {
+      const lf = L.lift, h = lf.half - 0.35;
+      if (Math.abs(P.x - lf.x) < h && Math.abs(P.z - lf.z) < h) Game.win();
+    }
+  },
+};
+
+// =====================================================================
+// SECTION: HUD
+// =====================================================================
+const HUD = {
+  init() {
+    const $ = (id) => document.getElementById(id);
+    this.el = { hud: $('hud'), log: $('objlog'), seed: $('seed'), charge: $('charge'), chargeBar: $('charge').firstElementChild, pips: $('pips'), sig: $('sigbar'), stam: $('stam'), prompt: $('prompt'), subs: $('subs'), toast: $('toast'), room: $('roomname'), debug: $('debug'), recal: $('recal') };
+    this.toastT = 0; this.roomT = 0; this.t = 0; this.lastPips = -1; this.lastPrompt = null; this.lastRoom = -2;
+  },
+  setLog(entries) {
+    this.el.log.innerHTML = entries.map((e) => '<div class="' + e.s + '">' + (e.s === 'done' ? '✓ ' : '▸ ') + e.t + '</div>').join('');
+  },
+  toast(text, warn, dur) {
+    const t = this.el.toast; t.textContent = text; t.className = warn ? 'warn' : ''; t.style.opacity = 1; this.toastT = dur || 1.5;
+  },
+  subs(who, line) { this.el.subs.innerHTML = line ? '<span class="who">' + who + '</span>' + line : ''; },
+  room(name) { this.el.room.textContent = name; this.el.room.style.opacity = 0.65; this.roomT = 2.6; },
+  update(dt, P, target) {
+    if (this.toastT > 0) { this.toastT -= dt; if (this.toastT <= 0) this.el.toast.style.opacity = 0; }
+    if (this.roomT > 0) { this.roomT -= dt; if (this.roomT <= 0) this.el.room.style.opacity = 0; }
+    this.t -= dt; if (this.t > 0) return; this.t = 0.08;
+    const S = Scanner;
+    this.el.chargeBar.style.width = clamp(S.charge, 0, 100) + '%';
+    this.el.charge.className = S.charge <= Config.battery.lowThreshold ? 'low' : '';
+    if (S.spares !== this.lastPips) {
+      this.lastPips = S.spares; let h = '';
+      for (let i = 0; i < Math.max(S.spares, 3); i++) h += '<span class="' + (i < S.spares ? 'on' : '') + '"></span>';
+      this.el.pips.innerHTML = h;
+    }
+    this.el.sig.style.width = Math.round(clamp(P.noise, 0, 1) * 100) + '%';
+    this.el.stam.style.width = Math.round(P.stamina * 100) + '%';
+    this.el.stam.style.opacity = P.stamina < 0.99 ? 0.8 : 0;
+    const pr = Objectives.promptFor(target);
+    if (pr !== this.lastPrompt) { this.el.prompt.textContent = pr; this.lastPrompt = pr; }
+    this.el.recal.textContent = S.recal ? 'RECALIBRATING ' + '█'.repeat(Math.floor((S.recalT / Config.battery.recalTime) * 12)).padEnd(12, '░') : (S.charge <= 0 ? 'CELL EMPTY — PRESS R' : '');
+  },
+  debug(text) { this.el.debug.textContent = text; },
+};
+
+// =====================================================================
+// SECTION: Game  — loop, player, rendering/post, state machine
+// =====================================================================
+const COMPOSITE_FS = /* glsl */`
+uniform sampler2D tScene, tBloom;
+uniform vec2 uRes;
+uniform float uTime, uGlitch, uStatic, uFade, uVig, uGrain, uBloom;
+varying vec2 vUv;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec2 uv = vUv;
+  float g = uGlitch;
+  float band = floor(uv.y * 46.0);
+  float bt = floor(uTime * 24.0);
+  if (hash(vec2(band, bt)) < g * 0.4) uv.x += (hash(vec2(band, bt + 3.1)) - 0.5) * 0.09 * g;
+  if (hash(vec2(bt, 7.7)) < g * 0.15) uv.y += (hash(vec2(bt, 1.3)) - 0.5) * 0.04 * g;
+  float ca = 0.0012 + g * 0.012;
+  vec3 col;
+  col.r = texture2D(tScene, uv + vec2(ca, 0.0)).r;
+  col.g = texture2D(tScene, uv).g;
+  col.b = texture2D(tScene, uv - vec2(ca, 0.0)).b;
+  vec3 bl = texture2D(tBloom, uv).rgb;
+  col += bl * uBloom;
+  col *= 0.94 + 0.06 * sin(vUv.y * uRes.y * 1.3 + uTime * 30.0);
+  float n = hash(vUv * uRes + fract(uTime * 7.13) * 100.0);
+  col = mix(col, vec3(n * 0.85, n * 0.9, n), uStatic);
+  col += (n - 0.5) * uGrain;
+  vec2 q = vUv - 0.5;
+  col *= clamp(1.0 - dot(q, q) * uVig, 0.0, 1.0);
+  col *= uFade;
+  gl_FragColor = vec4(max(col, 0.0), 1.0);
+}`;
+const BLUR_FS = /* glsl */`
+uniform sampler2D tInput;
+uniform vec2 uDir;
+uniform float uBright;
+varying vec2 vUv;
+void main(){
+  vec3 c = vec3(0.0);
+  float w[5]; w[0] = 0.227; w[1] = 0.1945; w[2] = 0.1216; w[3] = 0.054; w[4] = 0.0162;
+  c += texture2D(tInput, vUv).rgb * w[0];
+  for (int i = 1; i < 5; i++) {
+    c += texture2D(tInput, vUv + uDir * float(i)).rgb * w[i];
+    c += texture2D(tInput, vUv - uDir * float(i)).rgb * w[i];
+  }
+  c = mix(c, c * c * 2.0, uBright);
+  gl_FragColor = vec4(c, 1.0);
+}`;
+const QUAD_VS = /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+const Game = {
+  state: 'menu', diffKey: 'normal', time: 0, debug: false, debugView: false,
+  init() {
+    const canvas = document.getElementById('c');
+    this.canvas = canvas;
+    const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false }));
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, Config.post.pixelRatioMax));
+    r.setClearColor(0x000000, 1);
+    r.autoClear = false;
+    r.info.autoReset = false;
+    this.scene = new THREE.Scene();
+    this.cam = new THREE.PerspectiveCamera(Config.player.fov, 1, 0.05, 120);
+    this.cam.rotation.order = 'YXZ';
+    this.hudScene = new THREE.Scene();
+    this.hudCam = new THREE.PerspectiveCamera(50, 1, 0.01, 5);
+    this.debugGroup = new THREE.Group(); this.debugGroup.visible = false; this.scene.add(this.debugGroup);
+    this.debugGroup.add(new THREE.HemisphereLight(0xcfe8ff, 0x202830, 2.2));
+    const dl = new THREE.DirectionalLight(0xffffff, 1.2); dl.position.set(0.4, 1, 0.3); this.debugGroup.add(dl);
+    this.entDebug = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshLambertMaterial({ color: 0xff3020 }), BONE_SPHERES);
+    this.entDebug.frustumCulled = false; this.debugGroup.add(this.entDebug);
+    this.debugMesh = null;
+    Lidar.init(this.scene);
+    Scanner.buildDevice(this.hudScene);
+    // post
+    const rtOpts = { type: THREE.UnsignedByteType, depthBuffer: true };
+    this.rtMain = new THREE.WebGLRenderTarget(4, 4, rtOpts);
+    this.rtA = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
+    this.rtB = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
+    this.quadScene = new THREE.Scene(); this.quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.blurMat = new THREE.ShaderMaterial({ uniforms: { tInput: { value: null }, uDir: { value: new THREE.Vector2() }, uBright: { value: 0 } }, vertexShader: QUAD_VS, fragmentShader: BLUR_FS, depthTest: false, depthWrite: false });
+    this.compMat = new THREE.ShaderMaterial({
+      uniforms: { tScene: { value: this.rtMain.texture }, tBloom: { value: this.rtB.texture }, uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uGlitch: { value: 0 }, uStatic: { value: 0 }, uFade: { value: 1 }, uVig: { value: Config.post.vignette }, uGrain: { value: Config.post.grain }, uBloom: { value: Config.post.bloom } },
+      vertexShader: QUAD_VS, fragmentShader: COMPOSITE_FS, depthTest: false, depthWrite: false,
+    });
+    this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.compMat); this.quad.frustumCulled = false; this.quadScene.add(this.quad);
+    HUD.init();
+    Input.init(canvas);
+    this.player = { x: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, crouched: false, eye: 1.58, stamina: 1, stamDelay: 0, sprinting: false, speed: 0, noise: 0, stepDist: 0, bobPh: 0, bobAmp: 0, fov: Config.player.fov, shake: 0 };
+    this.fx = { glitch: 0, glitchKick: 0, shakeT: 0, static: 0, fade: 1 };
+    // URL params + menu
+    const q = new URLSearchParams(location.search);
+    const qs = parseInt(q.get('seed'), 10);
+    this.seed = Number.isFinite(qs) && qs > 0 ? qs % 1000000000 : 1 + Math.floor(Math.random() * 999999);
+    const qd = (q.get('diff') || '').toLowerCase();
+    if (Config.difficulty[qd]) this.diffKey = qd;
+    this.debugAllowed = true;
+    this.wireMenus();
+    addEventListener('resize', () => this.resize());
+    this.resize();
+    document.getElementById('loadfail').classList.add('hidden');
+    this.last = performance.now(); this.fpsAcc = 0; this.fpsN = 0; this.fps = 60;
+    const loop = (now) => { requestAnimationFrame(loop); this.frame(now); };
+    requestAnimationFrame(loop);
+  },
+  wireMenus() {
+    const $ = (id) => document.getElementById(id);
+    const seedIn = $('seedin');
+    seedIn.value = this.seed;
+    const syncDiff = () => { document.querySelectorAll('#diffrow button').forEach((b) => b.classList.toggle('sel', b.dataset.d === this.diffKey)); };
+    syncDiff();
+    document.querySelectorAll('#diffrow button').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); this.diffKey = b.dataset.d; syncDiff(); AudioSys.init(); AudioSys.resume(); AudioSys.uiBlip(660); }));
+    $('rndseed').addEventListener('click', (e) => { e.stopPropagation(); this.seed = 1 + Math.floor(Math.random() * 999999); seedIn.value = this.seed; });
+    seedIn.addEventListener('click', (e) => e.stopPropagation());
+    seedIn.addEventListener('keydown', (e) => e.stopPropagation());
+    seedIn.addEventListener('change', () => { const v = parseInt(seedIn.value, 10); if (Number.isFinite(v) && v > 0) this.seed = v % 1000000000; seedIn.value = this.seed; });
+    $('menu').addEventListener('click', (e) => { if (e.target.closest('button,input')) return; const v = parseInt(seedIn.value, 10); if (Number.isFinite(v) && v > 0) this.seed = v % 1000000000; this.begin(); });
+    $('pause').addEventListener('click', (e) => { if (e.target.closest('button')) return; this.requestResume(); });
+    $('p-restart').addEventListener('click', (e) => { e.stopPropagation(); this.begin(); });
+    $('p-menu').addEventListener('click', (e) => { e.stopPropagation(); this.toMenu(); });
+    $('go-restart').addEventListener('click', () => this.begin());
+    $('go-new').addEventListener('click', () => { this.seed = 1 + Math.floor(Math.random() * 999999); this.begin(); });
+    $('go-menu').addEventListener('click', () => this.toMenu());
+    $('win-restart').addEventListener('click', () => this.begin());
+    $('win-new').addEventListener('click', () => { this.seed = 1 + Math.floor(Math.random() * 999999); this.begin(); });
+    $('win-menu').addEventListener('click', () => this.toMenu());
+  },
+  show(id) { for (const o of ['menu', 'pause', 'gameover', 'victory']) document.getElementById(o).classList.toggle('hidden', o !== id); HUD.el.hud.classList.toggle('hidden', id !== null && id !== 'pause'); },
+  toMenu() {
+    Objectives.stopAll(); AudioSys.stopRunSounds();
+    this.state = 'menu'; Input.unlock(); this.show('menu');
+    document.getElementById('seedin').value = this.seed;
+  },
+  begin() {
+    AudioSys.init(); AudioSys.resume();
+    this.newRun();
+    this.state = 'playing';
+    this.show(null);
+    Input.lock();
+    try { history.replaceState(null, '', '?seed=' + this.seed + (this.diffKey !== 'normal' ? '&diff=' + this.diffKey : '')); } catch (e) {}
+  },
+  requestResume() { AudioSys.resume(); Input.lock(); if (!('pointerLockElement' in document)) this.unpause(); },
+  pause() {
+    if (this.state !== 'playing') return;
+    this.state = 'paused'; this.show('pause');
+    AudioSys.sweepStop(); AudioSys.suspend();
+    try { if (window.speechSynthesis) speechSynthesis.pause(); } catch (e) {}
+  },
+  unpause() {
+    if (this.state !== 'paused') return;
+    this.state = 'playing'; this.show(null); AudioSys.resume();
+    try { if (window.speechSynthesis) speechSynthesis.resume(); } catch (e) {}
+    this.last = performance.now();
+  },
+  onLockChange(locked) {
+    if (locked && this.state === 'paused') this.unpause();
+    else if (!locked && this.state === 'playing') this.pause();
+  },
+  onKey(code) {
+    if (code === 'F3' && this.debugAllowed) { this.debug = !this.debug; HUD.el.debug.classList.toggle('hidden', !this.debug); if (!this.debug) this.setDebugView(false); return; }
+    if (code === 'F4' && this.debug) { this.setDebugView(!this.debugView); return; }
+    if (this.state !== 'playing') return;
+    const P = this.player;
+    switch (code) {
+      case 'KeyR': Scanner.startRecal(); break;
+      case 'KeyE': { const t = Objectives.findTarget(this.cam.position, P); if (t) Objectives.interact(t, this.time); break; }
+      case 'ControlLeft': case 'ControlRight': case 'KeyC':
+        if (P.crouched) { if (Collision.headroom(this.level, P.x, P.z, Config.player.radius) >= Config.player.height + 0.08) P.crouched = false; else HUD.toast('NO HEADROOM', false, 0.8); }
+        else P.crouched = true;
+        break;
+      case 'Escape': if (Input.locked) Input.unlock(); else this.pause(); break;
+    }
+  },
+  setDebugView(on) {
+    this.debugView = on;
+    if (on && (!this.debugMesh || this.debugDirty)) this.rebuildDebugMesh();
+    this.debugGroup.visible = on;
+  },
+  rebuildDebugMesh() {
+    if (this.debugMesh) { this.debugGroup.remove(this.debugMesh); this.debugMesh.geometry.dispose(); }
+    this.debugMesh = new THREE.Mesh(LevelGen.buildDebugMesh(this.level), new THREE.MeshLambertMaterial({ vertexColors: true }));
+    this.debugMesh.frustumCulled = false;
+    this.debugGroup.add(this.debugMesh); this.debugDirty = false;
+  },
+  newRun() {
+    Objectives.stopAll(); AudioSys.stopRunSounds();
+    this.diff = Config.difficulty[this.diffKey];
+    this.level = LevelGen.generate(this.seed, this.diff);
+    this.debugDirty = true;
+    if (this.debugView) this.rebuildDebugMesh();
+    const L = this.level, P = this.player;
+    P.x = L.spawn.x; P.z = L.spawn.z; P.yaw = L.spawn.yaw; P.pitch = -0.05; P.vx = P.vz = 0; P.crouched = false; P.eye = Config.player.height * 0.94;
+    P.stamina = 1; P.stamDelay = 0; P.noise = 0; P.speed = 0; P.stepDist = 0; P.bobPh = 0; P.fov = Config.player.fov; P.sprinting = false;
+    this.time = 0; this.roomId = -2;
+    this.fx.glitch = 0; this.fx.glitchKick = 0; this.fx.shakeT = 0; this.fx.static = 0; this.fx.fade = 1;
+    Lidar.clear(); Scanner.reset(this.diff); Entity.reset(L, this.diff); Director.reset(); Objectives.reset(L);
+    HUD.el.seed.textContent = 'SEED ' + this.seed + ' · ' + this.diff.label;
+    HUD.lastPips = -1;
+    HUD.toast('HALCYON STATION · SCAN WITH LEFT CLICK', false, 3.5);
+    this.dieT = 0; this.winT = 0;
+    // opening sweep so the first frame isn't a void
+    this.updateCamera(0);
+    for (let k = 0; k < 2200; k++) {
+      const a = (Math.random() - 0.5) * 1.2, b = (Math.random() - 0.55) * 0.7;
+      _f.set(-Math.sin(P.yaw + a), Math.sin(b), -Math.cos(P.yaw + a)).normalize();
+      Lidar.fire(L, P.x, this.cam.position.y, P.z, _f.x, _f.y, _f.z, -Math.random() * 3, 0.01, 1);
+    }
+    Scanner.entityHit = false;
+    Lidar.flush(0);
+  },
+  emitNoise(radius, level, kind) {
+    const P = this.player;
+    P.noise = Math.max(P.noise, level);
+    Entity.hear(P.x, P.z, radius, kind);
+  },
+  glitchKick(v) { this.fx.glitchKick = Math.max(this.fx.glitchKick, v); },
+  shake(t) { this.fx.shakeT = Math.max(this.fx.shakeT, t); },
+  setPiece() {
+    const L = this.level, P = this.player;
+    Objectives.collapsed = true;
+    const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+    const req = [];
+    const wc = (x, z) => Entity.nearestWalk(Math.floor(z) * L.W + Math.floor(x));
+    req.push(wc(L.genPos.x, L.genPos.z + 0.8), wc(L.callPos.x, L.callPos.z + 0.6), wc(L.lift.x, L.lift.doorZ + 0.7));
+    for (const p of L.pickups) if (p.active && p.kind === 'fuse') req.push(wc(p.x, p.z));
+    const res = LevelGen.collapseBehind(L, P.x, P.z, fx, fz, req.filter((i) => i >= 0), wc(P.x, P.z));
+    const sx = res ? res.x : P.x - fx * 8, sz = res ? res.z : P.z - fz * 8;
+    AudioSys.collapse(sx, 2, sz);
+    this.shake(3.2); this.glitchKick(1); Scanner.blackout(1.2);
+    HUD.toast('STRUCTURAL FAILURE — ROUTE SEALED', true, 3.5);
+    Entity.setPiece = true;
+    Entity.repath();
+    const ei = Math.floor(Entity.z) * L.W + Math.floor(Entity.x);
+    if (!Entity.walkable(ei)) { const j = Entity.nearestWalk(ei); if (j >= 0) { Entity.x = (j % L.W) + 0.5; Entity.z = ((j / L.W) | 0) + 0.5; } }
+    Entity.hear(sx, sz, 80, 'normal');
+    this.debugDirty = true; if (this.debugView) this.rebuildDebugMesh();
+  },
+  die() {
+    if (this.state !== 'playing') return;
+    this.state = 'dying'; this.dieT = 0; HUD.el.hud.classList.add('hidden');
+    AudioSys.sweepStop(); AudioSys.death();
+    Objectives.stopAll();
+    const P = this.player, cp = this.cam.position;
+    const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+    Entity.figure(cp.x + fx * 0.9, cp.z + fz * 0.9, Math.atan2(-fx, -fz), 3000, SURF.ENTITY, this.time, cp);
+    Lidar.flush(0);
+  },
+  win() {
+    if (this.state !== 'playing') return;
+    this.state = 'winning'; this.winT = 0; HUD.el.hud.classList.add('hidden');
+    AudioSys.sweepStop(); AudioSys.ascend();
+    Objectives.stopAll();
+  },
+  fmtTime(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + String(s).padStart(2, '0'); },
+  resize() {
+    const w = window.innerWidth, h = window.innerHeight, r = this.renderer;
+    r.setSize(w, h, false);
+    const pr = r.getPixelRatio(), W = Math.max(1, Math.floor(w * pr)), H = Math.max(1, Math.floor(h * pr));
+    this.rtMain.setSize(W, H);
+    this.rtA.setSize(Math.max(1, W >> 2), Math.max(1, H >> 2));
+    this.rtB.setSize(Math.max(1, W >> 2), Math.max(1, H >> 2));
+    this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
+    this.hudCam.aspect = w / h; this.hudCam.updateProjectionMatrix();
+    this.compMat.uniforms.uRes.value.set(W, H);
+    this.updatePointScale();
+  },
+  updatePointScale() {
+    const H = this.rtMain.height;
+    Lidar.mat.uniforms.uScale.value = H / (2 * Math.tan((this.cam.fov * DEG) / 2));
+  },
+  // ---------------- player ----------------
+  updatePlayer(dt) {
+    const P = this.player, C = Config.player, L = this.level;
+    const sens = C.mouseSens;
+    P.yaw -= Input.dx * sens; P.pitch -= Input.dy * sens; Input.dx = 0; Input.dy = 0;
+    P.pitch = clamp(P.pitch, -1.45, 1.45);
+    let mx = 0, mz = 0;
+    if (Input.down('KeyW')) mz += 1; if (Input.down('KeyS')) mz -= 1; if (Input.down('KeyD')) mx += 1; if (Input.down('KeyA')) mx -= 1;
+    const ml = Math.hypot(mx, mz); if (ml > 0) { mx /= ml; mz /= ml; }
+    const head = Collision.headroom(L, P.x, P.z, C.radius);
+    if (!P.crouched && head < C.height + 0.08) P.crouched = true;
+    const wantSprint = (Input.down('ShiftLeft') || Input.down('ShiftRight')) && mz > 0.3 && !P.crouched && P.stamina > 0.04 && !Scanner.recal;
+    P.sprinting = wantSprint && ml > 0;
+    const spd = P.crouched ? C.crouchSpeed : P.sprinting ? C.sprintSpeed : C.walkSpeed;
+    const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
+    const tx = (-sy * mz + cy * mx) * spd, tz = (-cy * mz - sy * mx) * spd;
+    const k = Math.min(1, C.accel * dt);
+    P.vx += (tx - P.vx) * k; P.vz += (tz - P.vz) * k;
+    const ox = P.x, oz = P.z;
+    const h = P.crouched ? C.crouchHeight : C.height;
+    const steps = Math.max(1, Math.ceil((Math.hypot(P.vx, P.vz) * dt) / 0.12));
+    for (let s = 0; s < steps; s++) { P.x += (P.vx * dt) / steps; P.z += (P.vz * dt) / steps; Collision.resolve(L, P, C.radius, h); }
+    const moved = Math.hypot(P.x - ox, P.z - oz);
+    P.speed = moved / Math.max(dt, 1e-4);
+    // stamina
+    if (P.sprinting) { P.stamina = Math.max(0, P.stamina - C.staminaDrain * dt); P.stamDelay = C.staminaDelay; }
+    else if ((P.stamDelay -= dt) <= 0) P.stamina = Math.min(1, P.stamina + C.staminaRegen * dt);
+    // footsteps -> sound + noise
+    const stride = P.crouched ? C.strideCrouch : P.sprinting ? C.strideSprint : C.strideWalk;
+    P.stepDist += moved;
+    if (moved > 0.0005) P.bobPh += (moved / stride) * Math.PI;
+    if (P.stepDist >= stride) {
+      P.stepDist -= stride;
+      const ci = Math.floor(P.z) * L.W + Math.floor(P.x), surf = L.kind[ci] === KIND.CRAWL ? 0 : L.surf[ci];
+      const vol = P.crouched ? 0.18 : P.sprinting ? 1 : 0.5;
+      AudioSys.footstep(surf, vol);
+      const N = Config.noise;
+      this.emitNoise(P.crouched ? N.crouchStep : P.sprinting ? N.sprintStep : N.walkStep, P.crouched ? 0.12 : P.sprinting ? 0.85 : 0.32, 'step');
+    }
+    P.noise = Math.max(0, P.noise - dt * 0.7);
+    if (Scanner.sweeping) P.noise = Math.max(P.noise, 0.9);
+    // eye height + bob + fov
+    const targetEye = (P.crouched ? C.crouchHeight : C.height) * 0.94;
+    P.eye = lerp(P.eye, targetEye, Math.min(1, dt * 9));
+    const amp = P.speed < 0.1 ? 0 : P.crouched ? C.bobCrouch : P.sprinting ? C.bobSprint : C.bobWalk;
+    P.bobAmp = lerp(P.bobAmp, amp, Math.min(1, dt * 6));
+    P.fov = lerp(P.fov, P.sprinting ? C.sprintFov : C.fov, Math.min(1, dt * 5));
+    // room tracking (name + reverb size)
+    const ci = Math.floor(P.z) * L.W + Math.floor(P.x), rid = L.room[ci];
+    if (rid !== this.roomId) {
+      this.roomId = rid;
+      if (rid >= 0) HUD.room(L.rooms[rid].name);
+    }
+    if (rid >= 0) { const r = L.rooms[rid]; this.roomWet = clamp(0.18 + (r.w * r.h * r.ceil) / 1400, 0.18, 0.75); }
+    else this.roomWet = L.kind[ci] === KIND.CRAWL ? 0.1 : 0.24;
+  },
+  updateCamera(dt) {
+    const P = this.player, cam = this.cam, t = this.time;
+    const bobY = -Math.abs(Math.sin(P.bobPh)) * P.bobAmp + P.bobAmp * 0.5;
+    const bobX = Math.cos(P.bobPh) * P.bobAmp * 0.5;
+    const breath = Math.sin(t * 1.25) * 0.006;
+    let shx = 0, shy = 0;
+    if (P.sprinting) { shx += (Math.random() - 0.5) * 0.004; shy += (Math.random() - 0.5) * 0.004; }
+    if (this.fx.shakeT > 0) { const s = Math.min(1, this.fx.shakeT) * 0.04; shx += (Math.random() - 0.5) * s; shy += (Math.random() - 0.5) * s; }
+    const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
+    cam.position.set(P.x + cy * bobX, P.eye + bobY + breath, P.z - sy * bobX);
+    cam.rotation.set(P.pitch + shy + Math.sin(t * 0.9) * 0.002, P.yaw + shx + Math.sin(t * 0.6) * 0.0015, bobX * 0.03);
+    if (Math.abs(cam.fov - P.fov) > 0.01) { cam.fov = P.fov; cam.updateProjectionMatrix(); this.updatePointScale(); }
+    cam.updateMatrixWorld();
+  },
+  // ---------------- frame ----------------
+  frame(now) {
+    let dt = (now - this.last) / 1000; this.last = now;
+    if (!(dt > 0)) dt = 0.016;
+    if (dt > 0.05) dt = 0.05;
+    this.fpsAcc += dt; this.fpsN++;
+    if (this.fpsAcc >= 0.5) { this.fps = this.fpsN / this.fpsAcc; this.fpsAcc = 0; this.fpsN = 0; }
+    const st = this.state;
+    if (st === 'playing') this.tick(dt);
+    else if (st === 'dying') {
+      this.dieT += dt;
+      this.fx.static = clamp(this.dieT / 0.4, 0, 1) * (this.dieT < 0.95 ? 1 : 0);
+      this.fx.glitch = 1;
+      this.fx.fade = this.dieT < 0.95 ? 1 : 0;
+      this.time += dt * 0.2;
+      this.updateCamera(dt);
+      if (this.dieT > 1.8) {
+        this.state = 'dead'; Input.unlock();
+        document.getElementById('go-stat').textContent = 'TIME ' + this.fmtTime(this.time) + ' · CORES ' + Objectives.fusesFound + '/3 · LOGS ' + Objectives.logsFound + '/6 · SEED ' + this.seed;
+        this.show('gameover');
+      }
+    } else if (st === 'winning') {
+      this.winT += dt; this.time += dt;
+      this.fx.fade = clamp(1 - (this.winT - 1.2) / 2.5, 0, 1); this.fx.glitch = 0.05; this.fx.shakeT = 0.3;
+      this.player.eye += dt * 0.6 * this.winT;
+      this.updateCamera(dt);
+      Lidar.flush(dt);
+      if (this.winT > 4.2) {
+        this.state = 'won'; Input.unlock();
+        document.getElementById('win-stat').textContent = 'TIME ' + this.fmtTime(this.time) + ' · LOGS ' + Objectives.logsFound + '/6 · ' + this.diff.label + ' · SEED ' + this.seed;
+        this.show('victory');
+      }
+    }
+    if (st !== 'menu') this.render(dt);
+    else { this.renderer.setRenderTarget(null); this.renderer.clear(); }
+  },
+  tick(dt) {
+    this.time += dt;
+    const t = this.time, L = this.level, P = this.player;
+    if (Input.lmbQueued) { Input.lmbQueued = false; Scanner.tryFocus(t); }
+    this.updatePlayer(dt);
+    this.updateCamera(dt);
+    Scanner.update(dt, t, L);
+    Entity.update(dt, P, t);
+    if (this.state !== 'playing') return;
+    Director.update(dt, t);
+    Objectives.update(dt, t);
+    Scanner.animate(dt, t, P);
+    Lidar.flush(dt);
+    // signal glitch near the Entity + set-piece/blackout effects
+    const near = clamp(1 - Entity.dist / 9, 0, 1);
+    let g = near * near * 0.5;
+    if (near > 0.2 && Math.random() < near * 0.05) this.glitchKick(0.35 + Math.random() * 0.3);
+    this.fx.glitchKick = Math.max(0, this.fx.glitchKick - dt * 1.6);
+    g = Math.max(g, this.fx.glitchKick);
+    if (Scanner.blackoutT > 0) g = Math.max(g, 0.35 + Math.random() * 0.3);
+    this.fx.glitch = g;
+    this.fx.static = Scanner.blackoutT > 0 ? 0.08 + Math.random() * 0.06 : near * 0.03;
+    this.fx.shakeT = Math.max(0, this.fx.shakeT - dt);
+    const cam = this.cam.position, fwdx = -Math.sin(P.yaw) * Math.cos(P.pitch), fwdy = Math.sin(P.pitch), fwdz = -Math.cos(P.yaw) * Math.cos(P.pitch);
+    AudioSys.update(dt, cam.x, cam.y, cam.z, fwdx, fwdy, fwdz, this.roomWet || 0.3);
+    this.target = Objectives.findTarget(cam, P);
+    HUD.update(dt, P, this.target);
+    if (this.debug) {
+      HUD.debug(
+        'FPS     ' + this.fps.toFixed(0) + '\n' +
+        'POINTS  ' + Lidar.liveEstimate() + ' live / ' + Lidar.maxUsed + ' buf\n' +
+        'DRAWS   ' + this.lastCalls + '\n' +
+        'ENTITY  ' + Entity.state + (Entity.lunging ? ' (LUNGE)' : '') + '\n' +
+        'E.DIST  ' + Entity.dist.toFixed(1) + 'm  SUSP ' + Entity.suspicion.toFixed(2) + (Entity.grace ? ' grace' : '') + '\n' +
+        'NOISE   ' + P.noise.toFixed(2) + '\n' +
+        'SCARE   ' + Director.lastType + ' next ' + Math.max(0, Director.gap - (t - Director.lastScare)).toFixed(0) + 's\n' +
+        'POS     ' + P.x.toFixed(1) + ',' + P.z.toFixed(1) + '\n' +
+        'F4      world view ' + (this.debugView ? 'ON' : 'off'));
+    }
+  },
+  render(dt) {
+    const r = this.renderer, U = Lidar.mat.uniforms;
+    r.info.reset();
+    U.uTime.value = this.time; U.uGlitch.value = this.fx.glitch; U.uBlackout.value = Scanner.blackoutT > 0 ? 0.6 : 0;
+    if (this.debugView) {
+      const m = this._m4 || (this._m4 = new THREE.Matrix4()); const S = Entity.S;
+      for (let i = 0; i < BONE_SPHERES; i++) { const o = i * 4; m.makeScale(S[o + 3], S[o + 3], S[o + 3]); m.setPosition(S[o], S[o + 1], S[o + 2]); this.entDebug.setMatrixAt(i, m); }
+      this.entDebug.instanceMatrix.needsUpdate = true;
+    }
+    r.setRenderTarget(this.rtMain); r.clear();
+    r.render(this.scene, this.cam);
+    if (this.state === 'playing' || this.state === 'paused') { r.clearDepth(); r.render(this.hudScene, this.hudCam); }
+    // bloom: two separable blur passes at quarter res
+    const W = this.rtA.width, H = this.rtA.height;
+    this.quad.material = this.blurMat;
+    this.blurMat.uniforms.tInput.value = this.rtMain.texture; this.blurMat.uniforms.uDir.value.set(1.5 / W, 0); this.blurMat.uniforms.uBright.value = 0.35;
+    r.setRenderTarget(this.rtA); r.render(this.quadScene, this.quadCam);
+    this.blurMat.uniforms.tInput.value = this.rtA.texture; this.blurMat.uniforms.uDir.value.set(0, 1.5 / H); this.blurMat.uniforms.uBright.value = 0;
+    r.setRenderTarget(this.rtB); r.render(this.quadScene, this.quadCam);
+    this.quad.material = this.compMat;
+    const C = this.compMat.uniforms;
+    C.uTime.value = this.time; C.uGlitch.value = this.fx.glitch; C.uStatic.value = this.fx.static; C.uFade.value = this.fx.fade;
+    r.setRenderTarget(null); r.render(this.quadScene, this.quadCam);
+    this.lastCalls = r.info.render.calls;
+  },
+};
+
+// collapse a corridor section behind the player while keeping every objective reachable
+LevelGen.collapseBehind = function (L, px, pz, fx, fz, required, pc) {
+  const W = L.W, N = W * L.H;
+  if (pc < 0) return null;
+  const d = this.bfs(L, pc);
+  const cands = [];
+  for (let pass = 0; pass < 2; pass++) {
+    // pass 0: behind the player, close; pass 1: anywhere in reach (still never cuts off an objective)
+    const part = [];
+    for (let i = 0; i < N; i++) {
+      if (L.kind[i] !== KIND.CORRIDOR || d[i] < (pass ? 3 : 4) || d[i] > (pass ? 48 : 26)) continue;
+      const x = (i % W) + 0.5 - px, z = ((i / W) | 0) + 0.5 - pz, len = Math.hypot(x, z) || 1, dot = (x * fx + z * fz) / len;
+      if (pass === 1 || dot < 0.4) part.push([i, d[i] + dot * 10]);
+    }
+    part.sort((a, b) => a[1] - b[1]);
+    for (let k = 0; k < Math.min(part.length, pass ? 160 : 90); k++) cands.push(part[k]);
+  }
+  const block = new Uint8Array(N);
+  for (let c = 0; c < cands.length; c++) {
+    const ci = cands[c][0], cx = ci % W, cz = (ci / W) | 0;
+    block.fill(0); const list = [];
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const j = (cz + dz) * W + cx + dx;
+      if (L.kind[j] !== KIND.CORRIDOR) continue;
+      if (Math.hypot(cx + dx + 0.5 - px, cz + dz + 0.5 - pz) < 2.6) continue;
+      block[j] = 1; list.push(j);
+    }
+    if (list.length < 2) continue;
+    const dd = this.bfs(L, pc, block);
+    if (!required.every((r) => dd[r] >= 0)) continue;
+    for (const j of list) L.kind[j] = KIND.RUBBLE;
+    // debris spilling into the open neighbours + sagging ceiling
+    for (const j of list) {
+      const x = j % W, z = (j / W) | 0;
+      for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const n = (z + nz) * W + x + nx; const k = L.kind[n];
+        if (k === KIND.SOLID || k === KIND.RUBBLE) continue;
+        L.ceil[n] = Math.max(2.1, L.ceil[n] - 0.5 - Math.random() * 0.3);
+        for (let q = 0; q < 4; q++) {
+          const s = 0.15 + Math.random() * 0.4, h = 0.1 + Math.random() * 1.4;
+          const bx = nx > 0 ? x + 1 : nx < 0 ? x - s * 0.8 : x + Math.random() * (1 - s);
+          const bz = nz > 0 ? z + 1 : nz < 0 ? z - s * 0.8 : z + Math.random() * (1 - s);
+          L.props.push({ x0: bx, y0: 0, z0: bz, x1: bx + s * 0.8, y1: h, z1: bz + s * 0.8, type: SURF.PROP, solid: 0, active: 1 });
+        }
+      }
+    }
+    this.pack(L);
+    Objectives.propToPickup = (() => { const a = new Int32Array(L.props.length).fill(-1); L.pickups.forEach((p, i) => { a[p.prop] = i; }); return a; })();
+    return { x: cx + 0.5, z: cz + 0.5 };
+  }
+  return null;
+};
+
+// verification hook (used by the automated test, harmless in play)
+function verifyLevel(L) {
+  const W = L.W;
+  const start = Entity.nearestWalk ? null : null;
+  const d = LevelGen.bfs(L, L.spawnCell);
+  const near = (x, z) => {
+    const x0 = Math.floor(x), z0 = Math.floor(z);
+    for (let r = 0; r <= 2; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) { const i = (z0 + dz) * W + x0 + dx; if (d[i] >= 0) return true; }
+    return false;
+  };
+  const fuses = L.pickups.filter((p) => p.kind === 'fuse');
+  const rep = {
+    rooms: L.rooms.length, props: L.props.length,
+    fuses: fuses.length, fusesReachable: fuses.every((p) => near(p.x, p.z)),
+    fuseWings: fuses.map((p) => L.rooms[L.room[Math.floor(p.z) * W + Math.floor(p.x)]]?.wing),
+    generatorReachable: near(L.genPos.x, L.genPos.z + 0.8),
+    liftCallReachable: near(L.callPos.x, L.callPos.z),
+    liftDoorReachable: near(L.lift.x, L.lift.doorZ + 0.7),
+    cells: L.pickups.filter((p) => p.kind === 'cell').length, logs: L.pickups.filter((p) => p.kind === 'log').length,
+    logsReachable: L.pickups.filter((p) => p.kind === 'log').every((p) => near(p.x, p.z)),
+    roomsReachable: L.rooms.every((r) => near(r.cx, r.cz) || near(r.x + 1, r.z + 1)),
+  };
+  rep.entityPath = Entity.findPath(L.entitySpawn.x, L.entitySpawn.z, L.spawn.x, L.spawn.z) ? Entity.pathLen : -1;
+  rep.ok = rep.fusesReachable && rep.generatorReachable && rep.liftCallReachable && rep.liftDoorReachable && rep.entityPath > 0 && rep.fuses === 3;
+  return rep;
+}
+window.VOID = { Game, Input, Lidar, Scanner, Entity, Director, Objectives, LevelGen, Collision, Config, verifyLevel, AudioSys, HUD };
+Game.init();
+</script>
+</body>
+</html>
