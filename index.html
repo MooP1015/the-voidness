@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>THE VOIDNESS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 :root{--cy:#9ff3ff;--cyd:rgba(159,243,255,.5);--amb:#ffae3a;--red:#ff3b30;--grn:#5dff8a}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;color:var(--cy);font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace}
@@ -21,6 +25,8 @@ button,.btn{font:inherit;background:transparent;color:var(--cy);border:1px solid
 button:hover{background:rgba(159,243,255,.08)}
 button.sel{background:rgba(159,243,255,.16);color:#fff;border-color:#d8fbff}
 input{font:inherit;background:transparent;color:#d8fbff;border:1px solid var(--cyd);padding:6px 8px;width:110px;letter-spacing:.15em;font-size:12px}
+#build{position:fixed;right:12px;bottom:10px;font-size:10px;letter-spacing:.2em;opacity:.35}
+#installbtn{margin-left:4px}
 .begin{margin-top:16px;font-size:18px;letter-spacing:.5em;color:#fff;animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
 .stat{font-size:14px;letter-spacing:.25em;margin-bottom:24px;opacity:.8}
@@ -93,6 +99,8 @@ input{font:inherit;background:transparent;color:#d8fbff;border:1px solid var(--c
   </div>
   <div class="row">SEED <input id="seedin" maxlength="9"> <button id="rndseed">RANDOM</button></div>
   <div class="begin" id="beginlbl">CLICK TO BEGIN</div>
+  <div class="row" style="margin-top:22px"><button id="installbtn" class="hidden">INSTALL APP</button><span id="offline" class="hidden" style="opacity:.5">&#10003; PLAYABLE OFFLINE</span></div>
+  <div id="build"></div>
 </div>
 
 <div id="pause" class="overlay hidden">
@@ -136,6 +144,33 @@ input{font:inherit;background:transparent;color:#d8fbff;border:1px solid var(--c
   fetch(LOCAL, { method: 'HEAD', cache: 'no-store' })
     .then(function(r){ boot(r.ok ? LOCAL : CDN); })
     .catch(function(){ boot(CDN); });
+})();
+</script>
+
+<script>
+// PWA: install button, offline cache, build label (testers report this).
+(function(){
+  var btn = document.getElementById('installbtn'), off = document.getElementById('offline'), bl = document.getElementById('build');
+  var deferred = null;
+  bl.textContent = 'BUILD —';
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; btn.classList.remove('hidden'); });
+  window.addEventListener('appinstalled', function(){ btn.classList.add('hidden'); deferred = null; });
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.finally(function(){ deferred = null; btn.classList.add('hidden'); });
+  });
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') { bl.textContent = 'BUILD LOCAL'; return; }
+  navigator.serviceWorker.addEventListener('message', function(e){ if (e.data && e.data.build) bl.textContent = 'BUILD ' + e.data.build; });
+  function ask(){ if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('build'); }
+  navigator.serviceWorker.register('sw.js').then(function(reg){
+    return navigator.serviceWorker.ready;
+  }).then(function(reg){
+    off.classList.remove('hidden');
+    if (navigator.serviceWorker.controller) ask(); else reg.active && reg.active.postMessage('build');
+  }).catch(function(){ bl.textContent = 'BUILD (no offline)'; });
+  navigator.serviceWorker.addEventListener('controllerchange', ask);
 })();
 </script>
 

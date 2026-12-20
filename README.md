@@ -23,6 +23,12 @@ https://moop1015.github.io/the-voidness/ — live once Pages is enabled:
 
 Seeds/difficulty work via URL: `https://moop1015.github.io/the-voidness/?seed=123&diff=nightmare`
 
+### Installing it on a laptop (works offline after that)
+- **Chrome / Edge:** open the link → click **INSTALL APP** on the menu (or the install icon at the right end of the address bar). It gets its own window and dock/taskbar icon.
+- **Safari (Mac):** File → **Add to Dock**.
+- **Firefox:** no install, but it still plays offline in the tab after the first load.
+- Updates arrive automatically the next time it's opened online. The **BUILD** number bottom-right of the menu tells you which version is running — include it in bug reports.
+
 ## Controls
 
 | Input | Action |
