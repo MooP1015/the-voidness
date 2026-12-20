@@ -15,6 +15,14 @@ python3 -m http.server 8000
 
 Opening `index.html` straight from disk (`file://`) also works, but then it loads Three.js from the CDN.
 
+## Play online (GitHub Pages)
+https://moop1015.github.io/the-voidness/ — live once Pages is enabled:
+1. Repo **Settings → General → Danger Zone → Change visibility → Public** (skip if your account is Pro/Team — Pages on private repos needs a paid plan).
+2. **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `/ (root)` → Save.**
+3. Wait ~1 min. Every push to `main` redeploys automatically.
+
+Seeds/difficulty work via URL: `https://moop1015.github.io/the-voidness/?seed=123&diff=nightmare`
+
 ## Controls
 
 | Input | Action |
